@@ -1,0 +1,606 @@
+<?php
+/**
+ * @file
+ * SEO优化主文件。
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\node\NodeInterface;
+use Drupal\Core\File\FileSystemInterface;
+
+/**
+ * Implements hook_help().
+ */
+function seo_plus_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.seo_plus':
+      return t('提供结构化数据、医疗SEO优化和性能增强功能。');
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function seo_plus_page_attachments(array &$attachments) {
+  // 检查是否启用了结构化数据
+  $config = \Drupal::config('seo_plus.settings');
+  if (!$config->get('enable_structured_data')) {
+    return;
+  }
+  
+  // 添加SEO优化相关的JavaScript和CSS
+  $attachments['#attached']['library'][] = 'seo_plus/seo_plus';
+  
+  // 添加医疗网站通用的结构化数据
+  $attachments['#attached']['html_head'][] = [
+    [
+      '#type' => 'html_tag',
+      '#tag' => 'script',
+      '#attributes' => [
+        'type' => 'application/ld+json',
+      ],
+      '#value' => json_encode([
+        '@context' => 'https://schema.org',
+        '@type' => \Drupal::config('seo_plus.structured_data')->get('org_type') ?: 'MedicalOrganization',
+        'name' => $config->get('site_name') ?: \Drupal::config('system.site')->get('name'),
+        'url' => \Drupal::request()->getSchemeAndHttpHost(),
+        'logo' => \Drupal::request()->getSchemeAndHttpHost() . ($config->get('site_logo') ?: '/themes/custom/hospital_theme/logo.png'),
+        'contactPoint' => [
+          '@type' => 'ContactPoint',
+          'telephone' => $config->get('contact_phone'),
+          'contactType' => 'customer service',
+          'availableLanguage' => array_values(array_filter($config->get('available_languages'))),
+        ],
+        // 添加地址信息（如果有）
+        'address' => _seo_plus_get_address_data(),
+      ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+    ],
+    'schema_medical_organization',
+  ];
+}
+
+/**
+ * 获取地址结构化数据。
+ */
+function _seo_plus_get_address_data() {
+  $config = \Drupal::config('seo_plus.structured_data');
+  
+  // 如果没有设置街道地址，则返回空数组
+  if (empty($config->get('street_address'))) {
+    return [];
+  }
+  
+  $address = [
+    '@type' => 'PostalAddress',
+    'streetAddress' => $config->get('street_address'),
+  ];
+  
+  // 添加可选字段
+  if (!empty($config->get('address_locality'))) {
+    $address['addressLocality'] = $config->get('address_locality');
+  }
+  
+  if (!empty($config->get('address_region'))) {
+    $address['addressRegion'] = $config->get('address_region');
+  }
+  
+  if (!empty($config->get('postal_code'))) {
+    $address['postalCode'] = $config->get('postal_code');
+  }
+  
+  if (!empty($config->get('address_country'))) {
+    $address['addressCountry'] = $config->get('address_country');
+  }
+  
+  return $address;
+}
+
+/**
+ * Implements hook_library_info_build().
+ */
+function seo_plus_library_info_build() {
+  $libraries = [];
+  
+  // SEO优化库
+  $libraries['seo_plus'] = [
+    'version' => '1.x',
+    'css' => [
+      'theme' => [
+        'css/seo_plus.css' => [],
+      ],
+    ],
+    'js' => [
+      'js/seo_plus.js' => [],
+    ],
+    'dependencies' => [
+      'core/jquery',
+      'core/drupal',
+      'core/once',
+    ],
+  ];
+  
+  return $libraries;
+}
+
+/**
+ * Implements hook_entity_view_alter().
+ */
+function seo_plus_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display) {
+  // 检查是否启用了结构化数据
+  $config = \Drupal::config('seo_plus.settings');
+  if (!$config->get('enable_structured_data')) {
+    return;
+  }
+  
+  $structured_data_config = \Drupal::config('seo_plus.structured_data');
+  
+  // 为医生内容类型添加结构化数据
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'doctor' && $build['#view_mode'] == 'full') {
+    $doctor_data = [
+      '@context' => 'https://schema.org',
+      '@type' => $structured_data_config->get('doctor_type') ?: 'Physician',
+      'name' => $entity->getTitle(),
+    ];
+    
+    // 添加描述
+    if ($entity->hasField('field_doctor_description') && !$entity->get('field_doctor_description')->isEmpty()) {
+      $doctor_data['description'] = $entity->get('field_doctor_description')->value;
+    }
+    
+    // 添加专业
+    if ($entity->hasField('field_doctor_specialty') && !$entity->get('field_doctor_specialty')->isEmpty() && $entity->get('field_doctor_specialty')->entity) {
+      $doctor_data['medicalSpecialty'] = $entity->get('field_doctor_specialty')->entity->getName();
+    }
+    
+    // 添加所属机构
+    $doctor_data['worksFor'] = [
+      '@type' => 'MedicalOrganization',
+      'name' => $config->get('site_name') ?: \Drupal::config('system.site')->get('name'),
+    ];
+    
+    // 添加医生照片
+    if ($entity->hasField('field_doctor_image') && !$entity->get('field_doctor_image')->isEmpty() && $entity->get('field_doctor_image')->entity) {
+      $image_uri = $entity->get('field_doctor_image')->entity->getFileUri();
+      $doctor_data['image'] = \Drupal::service('file_url_generator')->generateAbsoluteString($image_uri);
+    }
+    
+    // 添加医生职称
+    if ($entity->hasField('field_doctor_title') && !$entity->get('field_doctor_title')->isEmpty()) {
+      $doctor_data['jobTitle'] = $entity->get('field_doctor_title')->value;
+    }
+    
+    // 添加医生学历
+    if ($entity->hasField('field_doctor_education') && !$entity->get('field_doctor_education')->isEmpty()) {
+      $doctor_data['alumniOf'] = $entity->get('field_doctor_education')->value;
+    }
+    
+    $build['#attached']['html_head'][] = [
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'script',
+        '#attributes' => [
+          'type' => 'application/ld+json',
+        ],
+        '#value' => json_encode($doctor_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+      ],
+      'schema_doctor_' . $entity->id(),
+    ];
+  }
+  
+  // 为健康资讯内容类型添加结构化数据
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'health_article' && $build['#view_mode'] == 'full') {
+    $article_data = [
+      '@context' => 'https://schema.org',
+      '@type' => $structured_data_config->get('article_type') ?: 'MedicalWebPage',
+      'headline' => $entity->getTitle(),
+      'datePublished' => $entity->getCreatedTime() ? date('c', $entity->getCreatedTime()) : '',
+      'dateModified' => $entity->getChangedTime() ? date('c', $entity->getChangedTime()) : '',
+      'publisher' => [
+        '@type' => 'Organization',
+        'name' => $config->get('site_name') ?: \Drupal::config('system.site')->get('name'),
+        'logo' => [
+          '@type' => 'ImageObject',
+          'url' => \Drupal::request()->getSchemeAndHttpHost() . $config->get('site_logo'),
+        ],
+      ],
+    ];
+    
+    // 添加文章摘要
+    if ($entity->hasField('field_article_summary') && !$entity->get('field_article_summary')->isEmpty()) {
+      $article_data['description'] = $entity->get('field_article_summary')->value;
+    }
+    
+    // 添加文章图片
+    if ($entity->hasField('field_article_image') && !$entity->get('field_article_image')->isEmpty() && $entity->get('field_article_image')->entity) {
+      $image_uri = $entity->get('field_article_image')->entity->getFileUri();
+      $article_data['image'] = \Drupal::service('file_url_generator')->generateAbsoluteString($image_uri);
+    }
+    
+    // 添加医学审核专家
+    if ($entity->hasField('field_article_reviewer') && !$entity->get('field_article_reviewer')->isEmpty()) {
+      $reviewer = $entity->get('field_article_reviewer')->entity;
+      if ($reviewer) {
+        $article_data['reviewedBy'] = [
+          '@type' => 'Person',
+          'name' => $reviewer->getTitle(),
+        ];
+      }
+    }
+    
+    $build['#attached']['html_head'][] = [
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'script',
+        '#attributes' => [
+          'type' => 'application/ld+json',
+        ],
+        '#value' => json_encode($article_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+      ],
+      'schema_health_article_' . $entity->id(),
+    ];
+  }
+  
+  // 为专科服务内容类型添加结构化数据
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'specialty_service' && $build['#view_mode'] == 'full') {
+    $service_data = [
+      '@context' => 'https://schema.org',
+      '@type' => $structured_data_config->get('service_type') ?: 'MedicalProcedure',
+      'name' => $entity->getTitle(),
+      'performedBy' => [
+        '@type' => 'MedicalOrganization',
+        'name' => $config->get('site_name') ?: \Drupal::config('system.site')->get('name'),
+      ],
+    ];
+    
+    // 添加服务描述
+    if ($entity->hasField('field_service_description') && !$entity->get('field_service_description')->isEmpty()) {
+      $service_data['description'] = $entity->get('field_service_description')->value;
+    }
+    
+    // 添加服务价格
+    if ($entity->hasField('field_service_price') && !$entity->get('field_service_price')->isEmpty()) {
+      $service_data['offers'] = [
+        '@type' => 'Offer',
+        'price' => $entity->get('field_service_price')->value,
+        'priceCurrency' => 'CNY',
+      ];
+    }
+    
+    $build['#attached']['html_head'][] = [
+      [
+        '#type' => 'html_tag',
+        '#tag' => 'script',
+        '#attributes' => [
+          'type' => 'application/ld+json',
+        ],
+        '#value' => json_encode($service_data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+      ],
+      'schema_specialty_service_' . $entity->id(),
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function seo_plus_preprocess_node(&$variables) {
+  $config = \Drupal::config('seo_plus.settings');
+  $node = $variables['node'];
+  
+  // 为医生页面添加PubMed链接
+  if ($node->getType() == 'doctor' && $variables['view_mode'] == 'full' && $config->get('enable_pubmed_links')) {
+    if ($node->hasField('field_doctor_name') && !$node->get('field_doctor_name')->isEmpty()) {
+      $doctor_name = $node->get('field_doctor_name')->value;
+      $pubmed_url = 'https://pubmed.ncbi.nlm.nih.gov/?term=' . urlencode($doctor_name);
+      $variables['pubmed_url'] = $pubmed_url;
+      $variables['doctor_name'] = $doctor_name;
+      
+      // 添加PubMed块
+      $variables['content']['seo_plus_pubmed'] = [
+        '#theme' => 'seo_plus_pubmed_block',
+        '#doctor_name' => $doctor_name,
+        '#pubmed_url' => $pubmed_url,
+        '#weight' => 100,
+      ];
+    }
+  }
+  
+  // 为健康资讯页面添加医学审核人和参考文献
+  if ($node->getType() == 'health_article' && $variables['view_mode'] == 'full' && $config->get('enable_article_meta')) {
+    $reviewer = NULL;
+    $references = NULL;
+    
+    // 添加医学审核人
+    if ($node->hasField('field_article_reviewer') && !$node->get('field_article_reviewer')->isEmpty()) {
+      $reviewer_entity = $node->get('field_article_reviewer')->entity;
+      if ($reviewer_entity) {
+        $reviewer = [
+          'name' => $reviewer_entity->getTitle(),
+          'title' => $reviewer_entity->hasField('field_doctor_title') && !$reviewer_entity->get('field_doctor_title')->isEmpty() ? $reviewer_entity->get('field_doctor_title')->value : '',
+          'specialty' => $reviewer_entity->hasField('field_doctor_specialty') && !$reviewer_entity->get('field_doctor_specialty')->isEmpty() && $reviewer_entity->get('field_doctor_specialty')->entity ? $reviewer_entity->get('field_doctor_specialty')->entity->getName() : '',
+        ];
+      }
+    }
+    
+    // 添加参考文献
+    if ($node->hasField('field_article_references') && !$node->get('field_article_references')->isEmpty()) {
+      $references = [];
+      foreach ($node->get('field_article_references') as $reference) {
+        $references[] = $reference->value;
+      }
+    }
+    
+    // 如果有审核人或参考文献，添加元数据块
+    if ($reviewer || $references) {
+      $variables['content']['seo_plus_article_meta'] = [
+        '#theme' => 'seo_plus_article_meta_block',
+        '#reviewer' => $reviewer,
+        '#references' => $references,
+        '#weight' => 100,
+      ];
+    }
+  }
+}
+
+/**
+ * Implements hook_node_links_alter().
+ */
+function seo_plus_node_links_alter(array &$links, NodeInterface $node, array &$context) {
+  $config = \Drupal::config('seo_plus.settings');
+  
+  // 如果未启用社交分享，则返回
+  if (!$config->get('enable_social_share')) {
+    return;
+  }
+  
+  // 为医生页面添加社交分享链接
+  if ($node->getType() == 'doctor' && $context['view_mode'] == 'full') {
+    $title = $node->getTitle();
+    $url = $node->toUrl()->setAbsolute()->toString();
+    
+    $links['seo_plus_share'] = [
+      '#theme' => 'links__node__seo_plus_share',
+      '#links' => [
+        'facebook' => [
+          'title' => t('分享到Facebook'),
+          'url' => \Drupal\Core\Url::fromUri('https://www.facebook.com/sharer/sharer.php?u=' . urlencode($url)),
+          'attributes' => [
+            'class' => ['social-share', 'facebook-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'twitter' => [
+          'title' => t('分享到Twitter'),
+          'url' => \Drupal\Core\Url::fromUri('https://twitter.com/intent/tweet?url=' . urlencode($url) . '&text=' . urlencode($title)),
+          'attributes' => [
+            'class' => ['social-share', 'twitter-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'linkedin' => [
+          'title' => t('分享到LinkedIn'),
+          'url' => \Drupal\Core\Url::fromUri('https://www.linkedin.com/shareArticle?mini=true&url=' . urlencode($url) . '&title=' . urlencode($title)),
+          'attributes' => [
+            'class' => ['social-share', 'linkedin-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'weibo' => [
+          'title' => t('分享到微博'),
+          'url' => \Drupal\Core\Url::fromUri('http://service.weibo.com/share/share.php?url=' . urlencode($url) . '&title=' . urlencode($title)),
+          'attributes' => [
+            'class' => ['social-share', 'weibo-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'wechat' => [
+          'title' => t('分享到微信'),
+          'url' => \Drupal\Core\Url::fromUri('javascript:void(0)'),
+          'attributes' => [
+            'class' => ['social-share', 'wechat-share'],
+            'data-url' => $url,
+          ],
+        ],
+      ],
+      '#attributes' => [
+        'class' => ['social-share-links'],
+      ],
+    ];
+  }
+  
+  // 为健康资讯页面添加社交分享链接
+  if ($node->getType() == 'health_article' && $context['view_mode'] == 'full') {
+    $title = $node->getTitle();
+    $url = $node->toUrl()->setAbsolute()->toString();
+    
+    $links['seo_plus_share'] = [
+      '#theme' => 'links__node__seo_plus_share',
+      '#links' => [
+        'facebook' => [
+          'title' => t('分享到Facebook'),
+          'url' => \Drupal\Core\Url::fromUri('https://www.facebook.com/sharer/sharer.php?u=' . urlencode($url)),
+          'attributes' => [
+            'class' => ['social-share', 'facebook-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'twitter' => [
+          'title' => t('分享到Twitter'),
+          'url' => \Drupal\Core\Url::fromUri('https://twitter.com/intent/tweet?url=' . urlencode($url) . '&text=' . urlencode($title)),
+          'attributes' => [
+            'class' => ['social-share', 'twitter-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'linkedin' => [
+          'title' => t('分享到LinkedIn'),
+          'url' => \Drupal\Core\Url::fromUri('https://www.linkedin.com/shareArticle?mini=true&url=' . urlencode($url) . '&title=' . urlencode($title)),
+          'attributes' => [
+            'class' => ['social-share', 'linkedin-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'weibo' => [
+          'title' => t('分享到微博'),
+          'url' => \Drupal\Core\Url::fromUri('http://service.weibo.com/share/share.php?url=' . urlencode($url) . '&title=' . urlencode($title)),
+          'attributes' => [
+            'class' => ['social-share', 'weibo-share'],
+            'target' => '_blank',
+          ],
+        ],
+        'wechat' => [
+          'title' => t('分享到微信'),
+          'url' => \Drupal\Core\Url::fromUri('javascript:void(0)'),
+          'attributes' => [
+            'class' => ['social-share', 'wechat-share'],
+            'data-url' => $url,
+          ],
+        ],
+      ],
+      '#attributes' => [
+        'class' => ['social-share-links'],
+      ],
+    ];
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function seo_plus_theme() {
+  return [
+    'seo_plus_pubmed_block' => [
+      'variables' => [
+        'doctor_name' => NULL,
+        'pubmed_url' => NULL,
+      ],
+      'template' => 'seo-plus-pubmed-block',
+    ],
+    'seo_plus_article_meta_block' => [
+      'variables' => [
+        'reviewer' => NULL,
+        'references' => NULL,
+      ],
+      'template' => 'seo-plus-article-meta-block',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_page_attachments_alter().
+ */
+function seo_plus_page_attachments_alter(array &$attachments) {
+  $config = \Drupal::config('seo_plus.performance');
+  
+  // 如果启用了延迟加载
+  if ($config->get('enable_lazy_loading')) {
+    // 添加延迟加载偏移量设置
+    $attachments['#attached']['drupalSettings']['seoPlus']['lazyLoading'] = [
+      'offset' => $config->get('lazy_loading_offset') ?: 200,
+      'elements' => array_values(array_filter($config->get('lazy_loading_elements'))),
+    ];
+  }
+  
+  // 如果启用了脚本优化
+  if ($config->get('enable_script_optimization')) {
+    // 预加载脚本
+    $preload_scripts = $config->get('preload_scripts');
+    if (!empty($preload_scripts)) {
+      $scripts = explode("\n", $preload_scripts);
+      foreach ($scripts as $script) {
+        $script = trim($script);
+        if (!empty($script)) {
+          $attachments['#attached']['html_head'][] = [
+            [
+              '#type' => 'html_tag',
+              '#tag' => 'link',
+              '#attributes' => [
+                'rel' => 'preload',
+                'href' => $script,
+                'as' => 'script',
+              ],
+            ],
+            'preload_script_' . md5($script),
+          ];
+        }
+      }
+    }
+  }
+  
+  // 如果启用了CSS优化
+  if ($config->get('enable_css_optimization')) {
+    // 添加关键CSS
+    $critical_css = $config->get('critical_css');
+    if (!empty($critical_css)) {
+      $attachments['#attached']['html_head'][] = [
+        [
+          '#type' => 'html_tag',
+          '#tag' => 'style',
+          '#value' => $critical_css,
+        ],
+        'critical_css',
+      ];
+    }
+    
+    // 预加载字体
+    $preload_fonts = $config->get('preload_fonts');
+    if (!empty($preload_fonts)) {
+      $fonts = explode("\n", $preload_fonts);
+      foreach ($fonts as $font) {
+        $font = trim($font);
+        if (!empty($font)) {
+          $attachments['#attached']['html_head'][] = [
+            [
+              '#type' => 'html_tag',
+              '#tag' => 'link',
+              '#attributes' => [
+                'rel' => 'preload',
+                'href' => $font,
+                'as' => 'font',
+                'type' => 'font/woff2',
+                'crossorigin' => 'anonymous',
+              ],
+            ],
+            'preload_font_' . md5($font),
+          ];
+        }
+      }
+    }
+  }
+  
+  // 如果启用了缓存控制
+  if ($config->get('enable_cache_control')) {
+    // 添加缓存控制头
+    $cache_max_age = $config->get('cache_max_age') ?: 2592000; // 30天
+    $cache_s_maxage = $config->get('cache_s_maxage') ?: 604800; // 7天
+    
+    $attachments['#attached']['http_header'][] = [
+      'Cache-Control',
+      'max-age=' . $cache_max_age . ', s-maxage=' . $cache_s_maxage . ', public',
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function seo_plus_preprocess_html(&$variables) {
+  $config = \Drupal::config('seo_plus.settings');
+  
+  // 如果启用了面包屑导航增强
+  if ($config->get('enable_breadcrumb_enhance')) {
+    $variables['attributes']['class'][] = 'seo-plus-breadcrumb-enhance';
+  }
+  
+  // 添加语言类，确保与language_switcher模块兼容
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  if ($language == 'zh-hans') {
+    $variables['attributes']['class'][] = 'lang-zh-hans';
+  } elseif ($language == 'zh-hant') {
+    $variables['attributes']['class'][] = 'lang-zh-hant';
+  } elseif ($language == 'en') {
+    $variables['attributes']['class'][] = 'lang-en';
+  }
+}

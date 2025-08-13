@@ -1,0 +1,296 @@
+<?php
+
+/**
+ * @file
+ * 医院功能模块的主要文件.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Language\LanguageInterface;
+
+/**
+ * 实现 hook_help().
+ */
+function hospital_features_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.hospital_features':
+      $output = '';
+      $output .= '<h3>' . t('About') . '</h3>';
+      $output .= '<p>' . t('医院功能模块提供医院官网所需的特定功能，如医保计算器、AR导航等。') . '</p>';
+      return $output;
+  }
+}
+
+/**
+ * 实现 hook_theme().
+ */
+function hospital_features_theme() {
+  return [
+    'hospital_medical_calculator' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+      ],
+      'template' => 'hospital-medical-calculator',
+    ],
+    'hospital_ar_navigation' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+      ],
+      'template' => 'hospital-ar-navigation',
+    ],
+    'hospital_language_switcher' => [
+      'variables' => [
+        'languages' => NULL,
+        'current_language' => NULL,
+      ],
+      'template' => 'hospital-language-switcher',
+    ],
+    'hospital_appointment_button' => [
+      'variables' => [
+        'text' => NULL,
+        'url' => NULL,
+      ],
+      'template' => 'hospital-appointment-button',
+    ],
+  ];
+}
+
+/**
+ * 实现 hook_page_attachments().
+ */
+function hospital_features_page_attachments(array &$attachments) {
+  // 添加地域检测JavaScript
+  $attachments['#attached']['library'][] = 'hospital_features/geo_detection';
+  
+  // 根据当前语言添加特定的CSS
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  if ($language == 'zh-hant') {
+    $attachments['#attached']['library'][] = 'hospital_features/hk_specific';
+  } else {
+    $attachments['#attached']['library'][] = 'hospital_features/cn_specific';
+  }
+}
+
+/**
+ * 实现 hook_form_alter().
+ */
+function hospital_features_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // 修改预约表单
+  if ($form_id == 'webform_submission_doctor_appointment_add_form' || 
+      $form_id == 'webform_submission_specialty_appointment_add_form') {
+    
+    // 添加医保相关字段
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    if ($language != 'zh-hant') {
+      // 内地版表单 - 添加医保相关字段
+      $form['medical_insurance'] = [
+        '#type' => 'checkbox',
+        '#title' => t('使用医保'),
+        '#weight' => 50,
+      ];
+      
+      $form['insurance_details'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['insurance-details']],
+        '#states' => [
+          'visible' => [
+            ':input[name="medical_insurance"]' => ['checked' => TRUE],
+          ],
+        ],
+        '#weight' => 51,
+      ];
+      
+      $form['insurance_details']['insurance_type'] = [
+        '#type' => 'select',
+        '#title' => t('医保类型'),
+        '#options' => [
+          '' => t('请选择'),
+          'social' => t('社会医疗保险'),
+          'commercial' => t('商业医疗保险'),
+          'both' => t('社保+商保'),
+        ],
+        '#states' => [
+          'required' => [
+            ':input[name="medical_insurance"]' => ['checked' => TRUE],
+          ],
+        ],
+      ];
+      
+      $form['insurance_details']['insurance_id'] = [
+        '#type' => 'textfield',
+        '#title' => t('医保卡号'),
+        '#states' => [
+          'required' => [
+            ':input[name="medical_insurance"]' => ['checked' => TRUE],
+          ],
+        ],
+      ];
+    } else {
+      // 香港版表单 - 添加HKID验证
+      $form['hkid'] = [
+        '#type' => 'textfield',
+        '#title' => t('香港身份證號碼 (首4位)'),
+        '#description' => t('例如: A123'),
+        '#required' => TRUE,
+        '#maxlength' => 4,
+        '#weight' => 25,
+      ];
+    }
+    
+    // 添加表单验证
+    $form['#validate'][] = 'hospital_features_appointment_form_validate';
+    
+    // 添加自定义提交处理
+    $form['#submit'][] = 'hospital_features_appointment_form_submit';
+  }
+}
+
+/**
+ * 预约表单验证函数.
+ */
+function hospital_features_appointment_form_validate(&$form, FormStateInterface $form_state) {
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  if ($language == 'zh-hant') {
+    // 验证HKID格式
+    $hkid = $form_state->getValue('hkid');
+    if (!preg_match('/^[A-Z][0-9]{3}$/', $hkid)) {
+      $form_state->setErrorByName('hkid', t('香港身份證號碼格式不正確，請輸入字母開頭的首4位，例如: A123'));
+    }
+  } else {
+    // 验证医保信息
+    if ($form_state->getValue('medical_insurance')) {
+      if (empty($form_state->getValue('insurance_details')['insurance_type'])) {
+        $form_state->setErrorByName('insurance_details][insurance_type', t('请选择医保类型'));
+      }
+      
+      if (empty($form_state->getValue('insurance_details')['insurance_id'])) {
+        $form_state->setErrorByName('insurance_details][insurance_id', t('请输入医保卡号'));
+      }
+    }
+  }
+}
+
+/**
+ * 预约表单提交函数.
+ */
+function hospital_features_appointment_form_submit(&$form, FormStateInterface $form_state) {
+  // 记录预约信息到日志
+  \Drupal::logger('hospital_features')->notice('新预约已提交: @name', [
+    '@name' => $form_state->getValue('name'),
+  ]);
+  
+  // 根据语言设置不同的确认消息
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  if ($language == 'zh-hant') {
+    \Drupal::messenger()->addStatus(t('感謝您的預約。我們的工作人員將在24小時內與您聯繫確認詳情。'));
+  } else {
+    \Drupal::messenger()->addStatus(t('感谢您的预约。我们的工作人员将在24小时内与您联系确认详情。'));
+  }
+}
+
+/**
+ * 实现 hook_preprocess_html().
+ */
+function hospital_features_preprocess_html(&$variables) {
+  // 添加语言类到HTML标签
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  $variables['html_attributes']->setAttribute('lang', $language);
+  
+  // 添加地域类
+  if ($language == 'zh-hant') {
+    $variables['attributes']['class'][] = 'region-hk';
+  } else {
+    $variables['attributes']['class'][] = 'region-cn';
+  }
+}
+
+/**
+ * 实现 hook_preprocess_page().
+ */
+function hospital_features_preprocess_page(&$variables) {
+  // 添加语言切换器
+  $language_manager = \Drupal::languageManager();
+  $current_language = $language_manager->getCurrentLanguage(LanguageInterface::TYPE_CONTENT);
+  $languages = $language_manager->getLanguages();
+  
+  $language_links = [];
+  foreach ($languages as $language_id => $language_object) {
+    $language_links[$language_id] = [
+      'name' => $language_object->getName(),
+      'url' => Url::fromRoute('<current>', [], ['language' => $language_object])->toString(),
+      'active' => $current_language->getId() === $language_id,
+    ];
+  }
+  
+  $variables['language_switcher'] = [
+    '#theme' => 'hospital_language_switcher',
+    '#languages' => $language_links,
+    '#current_language' => $current_language->getId(),
+  ];
+  
+  // 添加预约按钮
+  $variables['appointment_button'] = [
+    '#theme' => 'hospital_appointment_button',
+    '#text' => $current_language->getId() == 'zh-hant' ? '預約診症' : '预约就诊',
+    '#url' => Url::fromRoute('<current>', [], ['fragment' => 'appointment'])->toString(),
+  ];
+}
+
+/**
+ * 实现 hook_entity_view_alter().
+ */
+function hospital_features_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display) {
+  // 为专科服务节点添加医保计算器
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'specialty') {
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    if ($language != 'zh-hant') {
+      // 内地版 - 添加医保计算器
+      $build['medical_calculator'] = [
+        '#theme' => 'hospital_medical_calculator',
+        '#title' => t('医保报销计算器'),
+        '#description' => t('根据您的医保类型和治疗项目，估算可能的报销金额'),
+        '#weight' => 90,
+      ];
+    }
+  }
+  
+  // 为医院地图页面添加AR导航
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'page' && $entity->label() == '医院地图') {
+    $build['ar_navigation'] = [
+      '#theme' => 'hospital_ar_navigation',
+      '#title' => t('AR导航'),
+      '#description' => t('使用AR技术导航医院内部'),
+      '#weight' => 10,
+    ];
+  }
+}
+
+/**
+ * 实现 hook_language_switch_links_alter().
+ */
+function hospital_features_language_switch_links_alter(array &$links, $type, Url $url) {
+  foreach ($links as $language_id => &$link) {
+    // 修改语言切换器的显示文本
+    switch ($language_id) {
+      case 'zh-hans':
+        $link['title'] = '简体';
+        break;
+      case 'zh-hant':
+        $link['title'] = '繁體';
+        break;
+      case 'en':
+        $link['title'] = 'EN';
+        break;
+    }
+  }
+}

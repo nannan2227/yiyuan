@@ -1,0 +1,34 @@
+{#
+/**
+ * @file
+ * 患者中心就诊指南区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - description: 区块描述。
+ * - guides: 就诊指南列表。
+ */
+#}
+<div class="patient-center-guide-block">
+  <h3>{{ title }}</h3>
+  {% if description %}
+    <div class="guide-description">{{ description }}</div>
+  {% endif %}
+  {% if guides %}
+    <div class="guide-list">
+      {% for guide in guides %}
+        <div class="guide-item">
+          <div class="guide-icon">
+            <i class="fas fa-{{ guide.icon }}"></i>
+          </div>
+          <div class="guide-content">
+            <h4>{{ guide.title }}</h4>
+            <div class="guide-text">{{ guide.content|raw }}</div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="no-guides">{{ '暂无就诊指南信息'|t }}</p>
+  {% endif %}
+</div>

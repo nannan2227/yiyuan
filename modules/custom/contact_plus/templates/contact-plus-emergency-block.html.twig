@@ -1,0 +1,53 @@
+{#
+/**
+ * @file
+ * 紧急热线区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - hotlines: 紧急热线列表，每个热线包含name、number和hours。
+ */
+#}
+<div class="contact-plus-emergency-block">
+  <h3>{{ title|default('紧急热线') }}</h3>
+  
+  <div class="emergency-hotlines">
+    {% if hotlines %}
+      {% for hotline in hotlines %}
+        <div class="hotline-item">
+          <div class="hotline-icon">
+            <span class="phone-icon">📞</span>
+          </div>
+          <div class="hotline-info">
+            <h4>{{ hotline.name }}</h4>
+            <p class="hotline-number">{{ hotline.number }}</p>
+            <p class="hotline-hours">{{ hotline.hours }}</p>
+          </div>
+          <div class="hotline-action">
+            <a href="tel:{{ hotline.number|replace({' ': '', '+': '00'}) }}" class="call-button">
+              立即拨打
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-hotlines">
+        <p>暂无紧急热线信息。</p>
+      </div>
+    {% endif %}
+  </div>
+  
+  <div class="emergency-note">
+    <div class="note-icon">⚠️</div>
+    <div class="note-content">
+      <p>如遇生命危险，请立即拨打急救电话：</p>
+      <p class="emergency-number">
+        {% if 'zh-hant' in language.getId() %}
+          999（香港）
+        {% else %}
+          120（中国大陆）
+        {% endif %}
+      </p>
+    </div>
+  </div>
+</div>

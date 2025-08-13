@@ -1,0 +1,15 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: health_article
+field_name: field_expert
+field_type: entity_reference
+label: 医学审核专家
+settings:
+  target_type: node
+  handler: default
+  handler_settings:
+    target_bundles:
+      doctor: doctor
+required: false
+translatable: true

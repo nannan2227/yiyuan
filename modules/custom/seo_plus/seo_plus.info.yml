@@ -1,0 +1,11 @@
+name: SEO优化模块
+type: module
+description: '为医疗网站提供SEO优化功能，包括结构化数据、医疗Schema.org标记和性能优化。'
+package: Custom
+core_version_requirement: ^9 || ^10
+version: 1.0.0
+dependencies:
+  - drupal:node
+  - drupal:views
+  - drupal:path
+  - drupal:system

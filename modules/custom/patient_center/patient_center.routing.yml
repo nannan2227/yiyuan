@@ -1,0 +1,30 @@
+patient_center.calculator:
+  path: '/patient-center/calculator'
+  defaults:
+    _title: '医保计算器'
+    _form: '\Drupal\patient_center\Form\InsuranceCalculatorForm'
+  requirements:
+    _permission: 'access content'
+
+patient_center.drug_search:
+  path: '/patient-center/drug-search'
+  defaults:
+    _title: '药物查询'
+    _form: '\Drupal\patient_center\Form\DrugSearchForm'
+  requirements:
+    _permission: 'access content'
+
+patient_center.guide:
+  path: '/patient-center/guide'
+  defaults:
+    _title: '就诊指南'
+    _controller: '\Drupal\patient_center\Controller\PatientCenterController::guide'
+  requirements:
+    _permission: 'access content'
+
+patient_center.drug_autocomplete:
+  path: '/patient-center/drug-autocomplete'
+  defaults:
+    _controller: '\Drupal\patient_center\Controller\PatientCenterController::drugAutocomplete'
+  requirements:
+    _permission: 'access content'

@@ -1,0 +1,226 @@
+{#
+/**
+ * @file
+ * 医生节点的模板
+ *
+ * 可用变量:
+ * - node: 完整的节点对象
+ * - label: 节点标题
+ * - content: 节点内容的所有字段
+ * - content.field_name[0]['#markup']: 特定字段的标记
+ * - content.links: 节点链接，如"编辑"、"删除"等
+ * - attributes: HTML属性
+ * - title_attributes: 标题的HTML属性
+ * - content_attributes: 内容的HTML属性
+ * - author_attributes: 作者元素的HTML属性
+ * - view_mode: 视图模式
+ * - teaser: 是否在teaser视图模式中
+ * - page: 是否在完整页面视图模式中
+ * - logged_in: 用户是否已登录
+ * - is_admin: 用户是否是管理员
+ * - language: 当前语言对象
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-' ~ node.bundle|clean_class,
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+    'doctor-profile',
+    language.id == 'zh-hant' ? 'region-hk' : 'region-cn',
+  ]
+%}
+
+<article{{ attributes.addClass(classes) }}>
+  <div class="doctor-profile-container">
+    <div class="doctor-header">
+      <div class="doctor-image-container">
+        {% if content.field_doctor_image|render %}
+          {{ content.field_doctor_image }}
+        {% else %}
+          <div class="doctor-image-placeholder"></div>
+        {% endif %}
+      </div>
+      
+      <div class="doctor-basic-info">
+        <h1{{ title_attributes.addClass('doctor-name') }}>{{ label }}</h1>
+        
+        {% if content.field_doctor_title|render %}
+          <div class="doctor-title">
+            {# 根据语言显示不同的职称翻译 #}
+            {% if language.id == 'zh-hant' %}
+              {{ content.field_doctor_title }}
+            {% else %}
+              {# 将香港职称转换为内地职称 #}
+              {% set title = content.field_doctor_title[0]['#markup']|render|trim %}
+              {% if title matches '/顧問醫生/' %}
+                <span>主任医师</span>
+              {% elseif title matches '/副顧問醫生/' %}
+                <span>副主任医师</span>
+              {% elseif title matches '/專科醫生/' %}
+                <span>主治医师</span>
+              {% else %}
+                {{ content.field_doctor_title }}
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endif %}
+        
+        {% if content.field_doctor_specialties|render %}
+          <div class="doctor-specialties">
+            {{ content.field_doctor_specialties }}
+          </div>
+        {% endif %}
+        
+        {% if content.field_doctor_languages|render %}
+          <div class="doctor-languages">
+            <span class="label">{{ language.id == 'zh-hant' ? '語言能力：' : '语言能力：' }}</span>
+            {{ content.field_doctor_languages }}
+          </div>
+        {% endif %}
+        
+        <div class="doctor-actions">
+          <a href="#appointment" class="button button-accent doctor-appointment-button">
+            {{ language.id == 'zh-hant' ? '預約此醫生' : '预约此医生' }}
+          </a>
+          
+          {% if content.field_doctor_online_consultation|render %}
+            <a href="{{ content.field_doctor_online_consultation[0]['#url'] }}" class="button doctor-consultation-button">
+              {{ language.id == 'zh-hant' ? '在線問診' : '在线问诊' }}
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    <div class="doctor-tabs">
+      <ul class="doctor-tab-links">
+        <li class="active"><a href="#tab-bio">{{ language.id == 'zh-hant' ? '醫生簡介' : '医生简介' }}</a></li>
+        <li><a href="#tab-education">{{ language.id == 'zh-hant' ? '教育背景' : '教育背景' }}</a></li>
+        <li><a href="#tab-experience">{{ language.id == 'zh-hant' ? '工作經驗' : '工作经验' }}</a></li>
+        <li><a href="#tab-publications">{{ language.id == 'zh-hant' ? '學術論文' : '学术论文' }}</a></li>
+        <li><a href="#tab-certificates">{{ language.id == 'zh-hant' ? '專業資格' : '专业资格' }}</a></li>
+      </ul>
+      
+      <div class="doctor-tab-content">
+        <div id="tab-bio" class="doctor-tab-pane active">
+          {% if content.field_doctor_bio|render %}
+            {{ content.field_doctor_bio }}
+          {% else %}
+            <p>{{ language.id == 'zh-hant' ? '暫無簡介信息' : '暂无简介信息' }}</p>
+          {% endif %}
+        </div>
+        
+        <div id="tab-education" class="doctor-tab-pane">
+          {% if content.field_doctor_education|render %}
+            {{ content.field_doctor_education }}
+          {% else %}
+            <p>{{ language.id == 'zh-hant' ? '暫無教育背景信息' : '暂无教育背景信息' }}</p>
+          {% endif %}
+        </div>
+        
+        <div id="tab-experience" class="doctor-tab-pane">
+          {% if content.field_doctor_experience|render %}
+            {{ content.field_doctor_experience }}
+          {% else %}
+            <p>{{ language.id == 'zh-hant' ? '暫無工作經驗信息' : '暂无工作经验信息' }}</p>
+          {% endif %}
+        </div>
+        
+        <div id="tab-publications" class="doctor-tab-pane">
+          {% if content.field_doctor_publications|render %}
+            <div class="publications-list">
+              {{ content.field_doctor_publications }}
+            </div>
+            
+            {# PubMed链接 #}
+            {% if content.field_doctor_pubmed_id|render %}
+              <div class="pubmed-link">
+                <a href="https://pubmed.ncbi.nlm.nih.gov/?term={{ content.field_doctor_pubmed_id[0]['#markup']|render|trim }}" target="_blank" rel="noopener">
+                  {{ language.id == 'zh-hant' ? '在PubMed上查看更多論文' : '在PubMed上查看更多论文' }}
+                </a>
+              </div>
+            {% endif %}
+          {% else %}
+            <p>{{ language.id == 'zh-hant' ? '暫無學術論文信息' : '暂无学术论文信息' }}</p>
+          {% endif %}
+        </div>
+        
+        <div id="tab-certificates" class="doctor-tab-pane">
+          {% if content.field_doctor_certificates|render %}
+            <div class="certificates-list">
+              {{ content.field_doctor_certificates }}
+            </div>
+            
+            {# 执业证书预览 #}
+            {% if content.field_doctor_license_image|render %}
+              <div class="license-preview">
+                <h4>{{ language.id == 'zh-hant' ? '執業證書' : '执业证书' }}</h4>
+                <div class="license-image doctor-certificate-trigger" data-certificate="license-popup">
+                  {{ content.field_doctor_license_image }}
+                  <div class="hover-text">{{ language.id == 'zh-hant' ? '懸停查看' : '悬停查看' }}</div>
+                </div>
+                <div id="license-popup" class="certificate-popup">
+                  {{ content.field_doctor_license_image }}
+                </div>
+              </div>
+            {% endif %}
+          {% else %}
+            <p>{{ language.id == 'zh-hant' ? '暫無專業資格信息' : '暂无专业资格信息' }}</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    
+    {# 学术成就标签 #}
+    {% if content.field_doctor_achievements|render %}
+      <div class="doctor-achievements">
+        <h3>{{ language.id == 'zh-hant' ? '學術成就' : '学术成就' }}</h3>
+        <div class="achievement-tags">
+          {{ content.field_doctor_achievements }}
+        </div>
+      </div>
+    {% endif %}
+    
+    {# 医生预约表单 #}
+    <div id="appointment" class="doctor-appointment-form">
+      <h3>{{ language.id == 'zh-hant' ? '預約此醫生' : '预约此医生' }}</h3>
+      {{ drupal_entity('webform', 'doctor_appointment', {'doctor_name': label}) }}
+    </div>
+    
+    {# 结构化数据标记 #}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Physician",
+      "name": "{{ label }}",
+      "image": "{{ file_url(node.field_doctor_image.entity.uri.value) }}",
+      "medicalSpecialty": [
+        {% for item in node.field_doctor_specialties %}
+          "{{ item.value }}"{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ],
+      "worksFor": {
+        "@type": "MedicalOrganization",
+        "name": "{{ site_name }}",
+        "url": "{{ url('<front>') }}"
+      },
+      {% if content.field_doctor_education|render %}
+      "alumniOf": [
+        {% for item in node.field_doctor_education %}
+          "{{ item.value }}"{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ],
+      {% endif %}
+      "availableLanguage": [
+        {% for item in node.field_doctor_languages %}
+          "{{ item.value }}"{% if not loop.last %},{% endif %}
+        {% endfor %}
+      ]
+    }
+    </script>
+  </div>
+</article>

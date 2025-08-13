@@ -1,0 +1,347 @@
+{#
+/**
+ * @file
+ * 专科服务节点的模板
+ *
+ * 可用变量:
+ * - node: 完整的节点对象
+ * - label: 节点标题
+ * - content: 节点内容的所有字段
+ * - content.field_name[0]['#markup']: 特定字段的标记
+ * - content.links: 节点链接，如"编辑"、"删除"等
+ * - attributes: HTML属性
+ * - title_attributes: 标题的HTML属性
+ * - content_attributes: 内容的HTML属性
+ * - author_attributes: 作者元素的HTML属性
+ * - view_mode: 视图模式
+ * - teaser: 是否在teaser视图模式中
+ * - page: 是否在完整页面视图模式中
+ * - logged_in: 用户是否已登录
+ * - is_admin: 用户是否是管理员
+ * - language: 当前语言对象
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-' ~ node.bundle|clean_class,
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+    'specialty',
+    language.id == 'zh-hant' ? 'region-hk' : 'region-cn',
+  ]
+%}
+
+<article{{ attributes.addClass(classes) }}>
+  <div class="specialty-container">
+    {% if teaser %}
+      {# 专科服务摘要视图 #}
+      <div class="specialty-teaser">
+        {% if content.field_specialty_icon|render %}
+          <div class="specialty-icon">
+            {{ content.field_specialty_icon }}
+          </div>
+        {% endif %}
+        
+        <h2{{ title_attributes.addClass('specialty-teaser-title') }}>
+          <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+        </h2>
+        
+        {% if content.field_specialty_short_description|render %}
+          <div class="specialty-summary">
+            {{ content.field_specialty_short_description }}
+          </div>
+        {% endif %}
+        
+        <a href="{{ url }}" class="button specialty-more">
+          {{ language.id == 'zh-hant' ? '了解更多' : '了解更多' }}
+        </a>
+      </div>
+      
+    {% else %}
+      {# 专科服务完整视图 #}
+      <div class="specialty-header">
+        <div class="specialty-header-content">
+          {% if content.field_specialty_icon|render %}
+            <div class="specialty-icon">
+              {{ content.field_specialty_icon }}
+            </div>
+          {% endif %}
+          
+          <h1{{ title_attributes.addClass('specialty-title') }}>{{ label }}</h1>
+          
+          {% if content.field_specialty_short_description|render %}
+            <div class="specialty-summary">
+              {{ content.field_specialty_short_description }}
+            </div>
+          {% endif %}
+          
+          <div class="specialty-actions">
+            <a href="#appointment" class="button button-accent specialty-appointment-button">
+              {{ language.id == 'zh-hant' ? '預約此專科' : '预约此专科' }}
+            </a>
+            
+            {% if content.field_specialty_online_consultation|render %}
+              <a href="{{ content.field_specialty_online_consultation[0]['#url'] }}" class="button specialty-consultation-button">
+                {{ language.id == 'zh-hant' ? '在線問診' : '在线问诊' }}
+              </a>
+            {% endif %}
+          </div>
+        </div>
+        
+        {% if content.field_specialty_image|render %}
+          <div class="specialty-header-image">
+            {{ content.field_specialty_image }}
+          </div>
+        {% endif %}
+      </div>
+      
+      {# 专科服务内容 #}
+      <div class="specialty-tabs">
+        <ul class="specialty-tab-links">
+          <li class="active"><a href="#tab-overview">{{ language.id == 'zh-hant' ? '專科概覽' : '专科概览' }}</a></li>
+          <li><a href="#tab-conditions">{{ language.id == 'zh-hant' ? '常見疾病' : '常见疾病' }}</a></li>
+          <li><a href="#tab-treatments">{{ language.id == 'zh-hant' ? '治療方案' : '治疗方案' }}</a></li>
+          <li><a href="#tab-doctors">{{ language.id == 'zh-hant' ? '專科醫生' : '专科医生' }}</a></li>
+          <li><a href="#tab-facilities">{{ language.id == 'zh-hant' ? '設備設施' : '设备设施' }}</a></li>
+          
+          {# 根据语言显示不同的选项卡 #}
+          {% if language.id == 'zh-hant' %}
+            <li><a href="#tab-private-checkup">{{ '私家體檢' }}</a></li>
+          {% else %}
+            <li><a href="#tab-insurance">{{ '医保套餐' }}</a></li>
+          {% endif %}
+        </ul>
+        
+        <div class="specialty-tab-content">
+          <div id="tab-overview" class="specialty-tab-pane active">
+            {% if content.body|render %}
+              {{ content.body }}
+            {% else %}
+              <p>{{ language.id == 'zh-hant' ? '暫無專科概覽信息' : '暂无专科概览信息' }}</p>
+            {% endif %}
+          </div>
+          
+          <div id="tab-conditions" class="specialty-tab-pane">
+            {% if content.field_specialty_conditions|render %}
+              <div class="conditions-list">
+                {{ content.field_specialty_conditions }}
+              </div>
+            {% else %}
+              <p>{{ language.id == 'zh-hant' ? '暫無常見疾病信息' : '暂无常见疾病信息' }}</p>
+            {% endif %}
+          </div>
+          
+          <div id="tab-treatments" class="specialty-tab-pane">
+            {% if content.field_specialty_treatments|render %}
+              <div class="treatments-list">
+                {{ content.field_specialty_treatments }}
+              </div>
+            {% else %}
+              <p>{{ language.id == 'zh-hant' ? '暫無治療方案信息' : '暂无治疗方案信息' }}</p>
+            {% endif %}
+          </div>
+          
+          <div id="tab-doctors" class="specialty-tab-pane">
+            {% if content.field_specialty_doctors|render %}
+              <div class="doctors-list">
+                {{ content.field_specialty_doctors }}
+              </div>
+            {% else %}
+              <p>{{ language.id == 'zh-hant' ? '暫無專科醫生信息' : '暂无专科医生信息' }}</p>
+            {% endif %}
+          </div>
+          
+          <div id="tab-facilities" class="specialty-tab-pane">
+            {% if content.field_specialty_facilities|render %}
+              <div class="facilities-list">
+                {{ content.field_specialty_facilities }}
+              </div>
+            {% else %}
+              <p>{{ language.id == 'zh-hant' ? '暫無設備設施信息' : '暂无设备设施信息' }}</p>
+            {% endif %}
+          </div>
+          
+          {# 香港版 - 私家体检 #}
+          {% if language.id == 'zh-hant' %}
+            <div id="tab-private-checkup" class="specialty-tab-pane">
+              {% if content.field_specialty_private_checkup|render %}
+                <div class="private-checkup-packages">
+                  {{ content.field_specialty_private_checkup }}
+                </div>
+              {% else %}
+                <p>{{ '暫無私家體檢套餐信息' }}</p>
+              {% endif %}
+            </div>
+          {% else %}
+            {# 内地版 - 医保套餐 #}
+            <div id="tab-insurance" class="specialty-tab-pane">
+              {% if content.field_specialty_insurance|render %}
+                <div class="insurance-packages">
+                  {{ content.field_specialty_insurance }}
+                </div>
+                
+                {# 医保计算器 #}
+                <div class="medical-calculator">
+                  <h3 class="calculator-title">医保报销计算器</h3>
+                  <p class="calculator-description">根据您的医保类型和治疗项目，估算可能的报销金额</p>
+                  
+                  <form class="calculator-form">
+                    <div class="form-item">
+                      <label for="region">地区</label>
+                      <select id="region" name="region">
+                        <option value="">请选择</option>
+                        <option value="beijing">北京</option>
+                        <option value="shanghai">上海</option>
+                        <option value="guangzhou">广州</option>
+                        <option value="shenzhen">深圳</option>
+                        <option value="other">其他城市</option>
+                      </select>
+                    </div>
+                    
+                    <div class="form-item">
+                      <label for="insurance_type">保险类型</label>
+                      <select id="insurance_type" name="insurance_type">
+                        <option value="">请选择</option>
+                        <option value="social">社会医疗保险</option>
+                        <option value="commercial">商业医疗保险</option>
+                        <option value="both">社保+商保</option>
+                      </select>
+                    </div>
+                    
+                    <div class="form-item">
+                      <label for="treatment_type">治疗类型</label>
+                      <select id="treatment_type" name="treatment_type">
+                        <option value="">请选择</option>
+                        <option value="outpatient">门诊</option>
+                        <option value="inpatient">住院</option>
+                        <option value="emergency">急诊</option>
+                      </select>
+                    </div>
+                    
+                    <div class="form-item">
+                      <label for="hospital_level">医院等级</label>
+                      <select id="hospital_level" name="hospital_level">
+                        <option value="">请选择</option>
+                        <option value="tertiary">三级医院</option>
+                        <option value="secondary">二级医院</option>
+                        <option value="primary">一级医院</option>
+                      </select>
+                    </div>
+                    
+                    <div class="form-item">
+                      <label for="total_cost">预估总费用 (元)</label>
+                      <input type="number" id="total_cost" name="total_cost" min="0" step="100">
+                    </div>
+                    
+                    <div class="form-item checkbox-item">
+                      <input type="checkbox" id="has_social_insurance" name="has_social_insurance">
+                      <label for="has_social_insurance">我有社保</label>
+                    </div>
+                    
+                    <div class="social-insurance-fields conditional-fields">
+                      <div class="form-item">
+                        <label for="social_insurance_type">社保类型</label>
+                        <select id="social_insurance_type" name="social_insurance_type">
+                          <option value="">请选择</option>
+                          <option value="employee">职工医保</option>
+                          <option value="resident">居民医保</option>
+                        </select>
+                      </div>
+                    </div>
+                    
+                    <div class="form-item checkbox-item">
+                      <input type="checkbox" id="has_commercial_insurance" name="has_commercial_insurance">
+                      <label for="has_commercial_insurance">我有商业保险</label>
+                    </div>
+                    
+                    <div class="commercial-insurance-fields conditional-fields">
+                      <div class="form-item">
+                        <label for="commercial_insurance_limit">商业保险额度 (元)</label>
+                        <input type="number" id="commercial_insurance_limit" name="commercial_insurance_limit" min="0" step="1000">
+                      </div>
+                    </div>
+                    
+                    <div class="form-item checkbox-item">
+                      <input type="checkbox" id="has_medical_card" name="has_medical_card">
+                      <label for="has_medical_card">我有医保卡</label>
+                    </div>
+                    
+                    <div class="medical-card-fields conditional-fields">
+                      <div class="form-item">
+                        <label for="medical_card_balance">医保卡余额 (元)</label>
+                        <input type="number" id="medical_card_balance" name="medical_card_balance" min="0" step="100">
+                      </div>
+                    </div>
+                    
+                    <div class="form-actions">
+                      <button type="submit" class="calculate-button">计算报销</button>
+                      <button type="button" class="reset-calculator">重置</button>
+                    </div>
+                  </form>
+                </div>
+              {% else %}
+                <p>{{ '暂无医保套餐信息' }}</p>
+              {% endif %}
+            </div>
+          {% endif %}
+        </div>
+      </div>
+      
+      {# 常见问题 #}
+      {% if content.field_specialty_faqs|render %}
+        <div class="specialty-faqs">
+          <h3>{{ language.id == 'zh-hant' ? '常見問題' : '常见问题' }}</h3>
+          <div class="faqs-list">
+            {{ content.field_specialty_faqs }}
+          </div>
+        </div>
+      {% endif %}
+      
+      {# 相关健康资讯 #}
+      {% if content.field_specialty_related_articles|render %}
+        <div class="related-articles">
+          <h3>{{ language.id == 'zh-hant' ? '相關健康資訊' : '相关健康资讯' }}</h3>
+          <div class="related-articles-list">
+            {{ content.field_specialty_related_articles }}
+          </div>
+        </div>
+      {% endif %}
+      
+      {# 专科预约表单 #}
+      <div id="appointment" class="specialty-appointment-form">
+        <h3>{{ language.id == 'zh-hant' ? '預約此專科' : '预约此专科' }}</h3>
+        {{ drupal_entity('webform', 'specialty_appointment', {'specialty_name': label}) }}
+      </div>
+      
+      {# 结构化数据标记 #}
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MedicalClinic",
+        "name": "{{ label }} - {{ site_name }}",
+        "image": "{{ file_url(node.field_specialty_image.entity.uri.value) }}",
+        "description": "{{ content.field_specialty_short_description|render|striptags|trim }}",
+        "medicalSpecialty": "{{ label }}",
+        "availableService": [
+          {% for item in node.field_specialty_treatments %}
+            "{{ item.value }}"{% if not loop.last %},{% endif %}
+          {% endfor %}
+        ],
+        "address": {
+          "@type": "PostalAddress",
+          "addressCountry": "{{ language.id == 'zh-hant' ? 'HK' : 'CN' }}"
+        },
+        {% if language.id != 'zh-hant' %}
+        "paymentAccepted": ["现金", "信用卡", "医保卡", "微信支付", "支付宝"],
+        {% else %}
+        "paymentAccepted": ["現金", "信用卡", "保險", "轉賬"],
+        {% endif %}
+        "url": "{{ url('<current>') }}"
+      }
+      </script>
+    {% endif %}
+  </div>
+</article>

@@ -1,0 +1,12 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: doctor
+field_name: field_certificate
+field_type: file
+label: 执业证书
+settings:
+  file_extensions: 'pdf jpg jpeg png'
+  max_filesize: '2 MB'
+required: false
+translatable: true

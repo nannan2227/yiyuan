@@ -1,0 +1,60 @@
+{#
+/**
+ * @file
+ * 认证与合规区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - description: 区块描述。
+ * - certifications: 认证列表，每个认证包含name、description、icon和year。
+ */
+#}
+<div class="about-plus-compliance-block">
+  <h3>{{ title|default('认证与合规') }}</h3>
+  
+  <div class="compliance-description">
+    {{ description|default('我们严格遵守国际和本地医疗标准，获得多项权威认证。') }}
+  </div>
+  
+  <div class="compliance-certifications">
+    {% if certifications %}
+      {% for certification in certifications %}
+        <div class="certification-item">
+          <div class="certification-header">
+            <div class="certification-icon">
+              <span class="icon-{{ certification.icon }}"></span>
+            </div>
+            <div class="certification-title">
+              <h4>{{ certification.name }}</h4>
+              <span class="certification-year">{{ certification.year }}</span>
+            </div>
+          </div>
+          <div class="certification-content">
+            <p>{{ certification.description }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-certifications">
+        <p>暂无认证信息。</p>
+      </div>
+    {% endif %}
+  </div>
+  
+  <div class="compliance-security">
+    <div class="security-header">
+      <div class="security-icon">🔒</div>
+      <h4>数据安全与隐私保护</h4>
+    </div>
+    <div class="security-content">
+      <p>我们采用业界领先的加密技术保护患者数据，所有医疗记录均经过加密存储和传输。</p>
+      <p>我们严格遵守医疗数据保护法规，未经患者授权绝不向第三方披露任何个人信息。</p>
+      <div class="security-badges">
+        <span class="security-badge">AES-256加密</span>
+        <span class="security-badge">SSL安全传输</span>
+        <span class="security-badge">访问控制</span>
+        <span class="security-badge">安全审计</span>
+      </div>
+    </div>
+  </div>
+</div>

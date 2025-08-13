@@ -1,0 +1,11 @@
+patient_center:
+  version: 1.x
+  css:
+    theme:
+      css/patient_center.css: {}
+  js:
+    js/patient_center.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once

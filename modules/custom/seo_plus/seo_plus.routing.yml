@@ -1,0 +1,23 @@
+seo_plus.settings:
+  path: '/admin/config/search/seo-plus'
+  defaults:
+    _form: '\Drupal\seo_plus\Form\SeoSettingsForm'
+    _title: 'SEO优化设置'
+  requirements:
+    _permission: 'administer seo plus'
+
+seo_plus.structured_data:
+  path: '/admin/config/search/seo-plus/structured-data'
+  defaults:
+    _form: '\Drupal\seo_plus\Form\StructuredDataSettingsForm'
+    _title: '结构化数据设置'
+  requirements:
+    _permission: 'administer seo plus'
+
+seo_plus.performance:
+  path: '/admin/config/search/seo-plus/performance'
+  defaults:
+    _form: '\Drupal\seo_plus\Form\PerformanceSettingsForm'
+    _title: '性能优化设置'
+  requirements:
+    _permission: 'administer seo plus'

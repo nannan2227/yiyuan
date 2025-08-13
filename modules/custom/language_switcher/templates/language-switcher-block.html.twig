@@ -1,0 +1,56 @@
+{#
+/**
+ * @file
+ * 语言切换器区块模板。
+ *
+ * 可用变量:
+ * - languages: 可用语言列表，每个语言包含code、name、url和active。
+ * - active_language: 当前激活的语言代码。
+ */
+#}
+<div class="language-switcher-block">
+  <div class="language-switcher-current">
+    <span class="language-icon language-icon-{{ active_language }}"></span>
+    <span class="language-name">
+      {% if active_language == 'zh-hans' %}
+        简体中文
+      {% elseif active_language == 'zh-hant' %}
+        繁體中文
+      {% elseif active_language == 'en' %}
+        English
+      {% else %}
+        {{ active_language }}
+      {% endif %}
+    </span>
+    <span class="language-dropdown-icon">▼</span>
+  </div>
+  
+  <div class="language-switcher-dropdown">
+    <ul class="language-list">
+      {% for language in languages %}
+        <li class="language-item {% if language.code == active_language %}active{% endif %}">
+          <a href="{{ language.url }}" class="language-link" hreflang="{{ language.code }}">
+            <span class="language-icon language-icon-{{ language.code }}"></span>
+            <span class="language-name">{{ language.name }}</span>
+            {% if language.code == active_language %}
+              <span class="language-active-indicator">✓</span>
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+    
+    <div class="language-region-info">
+      <div class="region-icon">🌍</div>
+      <div class="region-text">
+        {% if active_language == 'zh-hans' %}
+          当前浏览内地版
+        {% elseif active_language == 'zh-hant' %}
+          當前瀏覽香港版
+        {% elseif active_language == 'en' %}
+          Currently viewing international version
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

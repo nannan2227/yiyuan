@@ -1,0 +1,11 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: doctor
+field_name: field_name
+field_type: string
+label: 姓名
+settings:
+  max_length: 64
+required: true
+translatable: true

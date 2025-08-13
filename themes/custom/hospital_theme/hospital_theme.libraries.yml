@@ -1,0 +1,48 @@
+global-styling:
+  version: 1.x
+  css:
+    theme:
+      css/style.css: {}
+      css/responsive.css: {}
+
+global-scripts:
+  version: 1.x
+  js:
+    js/main.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once
+
+appointment-button:
+  version: 1.x
+  css:
+    theme:
+      css/appointment.css: {}
+  js:
+    js/appointment.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once
+
+ar-navigation:
+  version: 1.x
+  js:
+    js/ar-navigation.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once
+
+medical-calculator:
+  version: 1.x
+  js:
+    js/medical-calculator.js: {}
+  css:
+    theme:
+      css/medical-calculator.css: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once

@@ -1,0 +1,223 @@
+/**
+ * AR院区导航样式。
+ */
+
+.contact-plus-ar-navigation-block {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.contact-plus-ar-navigation-block h3 {
+  color: #2c5282;
+  margin-bottom: 15px;
+  text-align: center;
+}
+
+.ar-navigation-description {
+  margin-bottom: 20px;
+  color: #4a5568;
+  text-align: center;
+}
+
+.ar-navigation-instructions {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 30px;
+  flex-wrap: wrap;
+}
+
+.instruction-step {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 15px;
+  padding: 0 10px;
+}
+
+.step-number {
+  width: 30px;
+  height: 30px;
+  background-color: #4299e1;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  margin-right: 15px;
+  flex-shrink: 0;
+}
+
+.step-content {
+  flex: 1;
+}
+
+.step-content h4 {
+  margin-top: 0;
+  margin-bottom: 5px;
+  color: #2b6cb0;
+}
+
+.step-content p {
+  margin: 0;
+  color: #4a5568;
+}
+
+.ar-navigation-hospitals {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hospital-item {
+  display: flex;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  flex-wrap: wrap;
+}
+
+.hospital-info {
+  flex: 1;
+  padding: 20px;
+  min-width: 300px;
+}
+
+.hospital-info h4 {
+  margin-top: 0;
+  margin-bottom: 15px;
+  color: #2b6cb0;
+}
+
+.hospital-address,
+.hospital-phone {
+  display: flex;
+  align-items: center;
+  margin: 5px 0;
+  color: #4a5568;
+}
+
+.icon {
+  margin-right: 10px;
+  font-size: 16px;
+}
+
+.hospital-ar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: #f0f5ff;
+  min-width: 200px;
+}
+
+.ar-qrcode {
+  width: 150px;
+  height: 150px;
+  background-color: white;
+  padding: 10px;
+  margin-bottom: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ar-qrcode img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.ar-start-button {
+  background-color: #4299e1;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 8px 16px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ar-start-button:hover {
+  background-color: #3182ce;
+}
+
+.no-hospitals {
+  text-align: center;
+  padding: 30px;
+  color: #718096;
+}
+
+.ar-navigation-viewer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.8);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+}
+
+.ar-viewer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px;
+  background-color: #2c5282;
+  color: white;
+}
+
+.ar-viewer-title {
+  margin: 0;
+  font-size: 18px;
+}
+
+.ar-viewer-close {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.ar-viewer-container {
+  flex: 1;
+  position: relative;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .hospital-item {
+    flex-direction: column;
+  }
+  
+  .hospital-ar {
+    width: 100%;
+  }
+  
+  .ar-navigation-instructions {
+    flex-direction: column;
+  }
+  
+  .instruction-step {
+    margin-bottom: 20px;
+  }
+}
+
+/* 地区特定样式 */
+.hk-specific-block .hospital-item {
+  border-left: 4px solid #4299e1;
+}
+
+.cn-specific-block .hospital-item {
+  border-left: 4px solid #48bb78;
+}

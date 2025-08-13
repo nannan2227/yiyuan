@@ -1,0 +1,4 @@
+administer seo plus:
+  title: '管理SEO优化设置'
+  description: '允许用户配置SEO优化模块的设置。'
+  restrict access: true

@@ -1,0 +1,20 @@
+name: 医院官网主题
+type: theme
+description: '为医院官网定制的响应式主题，支持香港/内地双轨需求'
+core_version_requirement: ^10
+base theme: olivero
+libraries:
+  - hospital_theme/global-styling
+  - hospital_theme/global-scripts
+regions:
+  header: 页头
+  primary_menu: 主导航
+  secondary_menu: 次导航
+  highlighted: 高亮区域
+  breadcrumb: 面包屑导航
+  content: 内容
+  sidebar: 侧边栏
+  footer_top: 页脚顶部
+  footer_bottom: 页脚底部
+  language_switcher: 语言切换器
+  appointment: 预约按钮

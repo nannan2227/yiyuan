@@ -1,0 +1,18 @@
+enable_image_optimization: true
+image_quality: 85
+convert_to_webp: true
+enable_lazy_loading: true
+lazy_loading_offset: 200
+lazy_loading_elements:
+  img: 'img'
+  iframe: 'iframe'
+  video: 'video'
+enable_script_optimization: true
+defer_scripts: true
+preload_scripts: "/themes/custom/hospital_theme/js/main.js\n/core/misc/drupal.js"
+enable_css_optimization: true
+critical_css: "/* 关键CSS */\nbody { font-family: Arial, sans-serif; }\n.header { background-color: #fff; }"
+preload_fonts: "/themes/custom/hospital_theme/fonts/main.woff2"
+enable_cache_control: true
+cache_max_age: 2592000
+cache_s_maxage: 604800

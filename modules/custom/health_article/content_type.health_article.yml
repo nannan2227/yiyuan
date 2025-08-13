@@ -1,0 +1,15 @@
+langcode: zh-hans
+status: true
+dependencies:
+  module:
+    - node
+    - taxonomy
+    - user
+    - media
+id: health_article
+label: '健康资讯'
+description: '健康资讯、疾病百科、健康贴士等内容，支持专家审核、参考文献、视频等字段。'
+new_revision: false
+translatable: true
+preview_mode: 1
+display_submitted: true

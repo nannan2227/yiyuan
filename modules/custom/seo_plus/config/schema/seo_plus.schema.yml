@@ -1,0 +1,146 @@
+seo_plus.settings:
+  type: config_object
+  label: 'SEO优化设置'
+  mapping:
+    site_name:
+      type: string
+      label: '医院名称'
+    site_logo:
+      type: string
+      label: '医院Logo URL'
+    contact_phone:
+      type: string
+      label: '联系电话'
+    available_languages:
+      type: sequence
+      label: '可用语言'
+      sequence:
+        type: string
+        label: '语言'
+    enable_structured_data:
+      type: boolean
+      label: '启用结构化数据'
+    enable_social_share:
+      type: boolean
+      label: '启用社交分享'
+    enable_pubmed_links:
+      type: boolean
+      label: '启用PubMed链接'
+    enable_article_meta:
+      type: boolean
+      label: '启用文章元数据'
+    enable_lazy_loading:
+      type: boolean
+      label: '启用延迟加载'
+    enable_breadcrumb_enhance:
+      type: boolean
+      label: '启用面包屑导航增强'
+
+seo_plus.structured_data:
+  type: config_object
+  label: '结构化数据设置'
+  mapping:
+    org_type:
+      type: string
+      label: '机构类型'
+    street_address:
+      type: string
+      label: '街道地址'
+    address_locality:
+      type: string
+      label: '城市'
+    address_region:
+      type: string
+      label: '省/自治区/直辖市'
+    postal_code:
+      type: string
+      label: '邮政编码'
+    address_country:
+      type: string
+      label: '国家'
+    latitude:
+      type: string
+      label: '纬度'
+    longitude:
+      type: string
+      label: '经度'
+    doctor_type:
+      type: string
+      label: '医生类型'
+    doctor_fields:
+      type: sequence
+      label: '包含的医生字段'
+      sequence:
+        type: string
+        label: '字段'
+    article_type:
+      type: string
+      label: '文章类型'
+    article_fields:
+      type: sequence
+      label: '包含的文章字段'
+      sequence:
+        type: string
+        label: '字段'
+    service_type:
+      type: string
+      label: '服务类型'
+    service_fields:
+      type: sequence
+      label: '包含的服务字段'
+      sequence:
+        type: string
+        label: '字段'
+
+seo_plus.performance:
+  type: config_object
+  label: '性能优化设置'
+  mapping:
+    enable_image_optimization:
+      type: boolean
+      label: '启用图片优化'
+    image_quality:
+      type: integer
+      label: '图片质量'
+    convert_to_webp:
+      type: boolean
+      label: '转换为WebP格式'
+    enable_lazy_loading:
+      type: boolean
+      label: '启用延迟加载'
+    lazy_loading_offset:
+      type: integer
+      label: '延迟加载偏移量'
+    lazy_loading_elements:
+      type: sequence
+      label: '延迟加载元素'
+      sequence:
+        type: string
+        label: '元素'
+    enable_script_optimization:
+      type: boolean
+      label: '启用脚本优化'
+    defer_scripts:
+      type: boolean
+      label: '延迟加载脚本'
+    preload_scripts:
+      type: string
+      label: '预加载脚本'
+    enable_css_optimization:
+      type: boolean
+      label: '启用CSS优化'
+    critical_css:
+      type: string
+      label: '关键CSS'
+    preload_fonts:
+      type: string
+      label: '预加载字体'
+    enable_cache_control:
+      type: boolean
+      label: '启用缓存控制'
+    cache_max_age:
+      type: integer
+      label: '最大缓存时间'
+    cache_s_maxage:
+      type: integer
+      label: '共享缓存最大时间'

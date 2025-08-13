@@ -1,0 +1,12 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: doctor
+field_name: field_online_consult
+field_type: link
+label: 在线问诊入口
+settings:
+  link_type: external
+  title: 1
+required: false
+translatable: true

@@ -1,0 +1,356 @@
+<?php
+/**
+ * @file
+ * 关于我们扩展主文件。
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\Block\BlockPluginInterface;
+
+/**
+ * Implements hook_help().
+ */
+function about_plus_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.about_plus':
+      return t('为关于我们页面扩展跨境医疗、合规加密等内容。');
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function about_plus_theme() {
+  return [
+    'about_plus_crossborder_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+        'services' => NULL,
+      ],
+      'template' => 'about-plus-crossborder-block',
+    ],
+    'about_plus_compliance_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+        'certifications' => NULL,
+      ],
+      'template' => 'about-plus-compliance-block',
+    ],
+    'about_plus_mission_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+        'values' => NULL,
+      ],
+      'template' => 'about-plus-mission-block',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function about_plus_page_attachments(array &$attachments) {
+  // 添加关于我们页面相关的JavaScript和CSS
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  
+  // 在关于我们页面加载相关资源
+  if ($route_name == 'entity.node.canonical') {
+    $node = \Drupal::routeMatch()->getParameter('node');
+    if ($node && $node->getTitle() == '关于我们') {
+      $attachments['#attached']['library'][] = 'about_plus/about_plus';
+    }
+  }
+  
+  // 在所有页面添加合规标识
+  $attachments['#attached']['library'][] = 'about_plus/compliance_badge';
+}
+
+/**
+ * Implements hook_library_info_build().
+ */
+function about_plus_library_info_build() {
+  $libraries = [];
+  
+  // 关于我们页面库
+  $libraries['about_plus'] = [
+    'version' => '1.x',
+    'css' => [
+      'theme' => [
+        'css/about_plus.css' => [],
+      ],
+    ],
+    'js' => [
+      'js/about_plus.js' => [],
+    ],
+    'dependencies' => [
+      'core/jquery',
+      'core/drupal',
+      'core/once',
+    ],
+  ];
+  
+  // 合规标识库
+  $libraries['compliance_badge'] = [
+    'version' => '1.x',
+    'css' => [
+      'theme' => [
+        'css/compliance_badge.css' => [],
+      ],
+    ],
+    'js' => [
+      'js/compliance_badge.js' => [],
+    ],
+    'dependencies' => [
+      'core/jquery',
+      'core/drupal',
+      'core/once',
+    ],
+  ];
+  
+  return $libraries;
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function about_plus_block_view_alter(array &$build, BlockPluginInterface $block) {
+  // 为关于我们区块添加特定类
+  if ($block->getPluginId() == 'about_block') {
+    $build['#attributes']['class'][] = 'about-plus-enhanced';
+  }
+}
+
+/**
+ * 获取跨境医疗服务列表。
+ */
+function about_plus_get_crossborder_services() {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  $services = [];
+  
+  if ($language == 'zh-hant') {
+    // 香港版跨境医疗服务
+    $services = [
+      [
+        'name' => '內地轉診服務',
+        'description' => '為香港患者提供內地醫療資源轉診服務，包括專家會診、手術安排等。',
+        'icon' => 'transfer',
+      ],
+      [
+        'name' => '醫療簽證協助',
+        'description' => '協助內地患者辦理香港醫療簽證，提供全程指導和加急服務。',
+        'icon' => 'visa',
+      ],
+      [
+        'name' => '跨境醫療保險',
+        'description' => '提供跨境醫療保險方案，覆蓋香港和內地的醫療費用。',
+        'icon' => 'insurance',
+      ],
+      [
+        'name' => '醫療翻譯服務',
+        'description' => '提供粵語、普通話和英語的醫療翻譯服務，確保溝通無障礙。',
+        'icon' => 'translate',
+      ],
+    ];
+  } else {
+    // 内地版跨境医疗服务
+    $services = [
+      [
+        'name' => '香港转诊服务',
+        'description' => '为内地患者提供香港医疗资源转诊服务，包括专家会诊、手术安排等。',
+        'icon' => 'transfer',
+      ],
+      [
+        'name' => '医疗签证协助',
+        'description' => '协助患者办理香港医疗签证，提供全程指导和加急服务。',
+        'icon' => 'visa',
+      ],
+      [
+        'name' => '跨境医疗保险',
+        'description' => '提供跨境医疗保险方案，覆盖内地和香港的医疗费用。',
+        'icon' => 'insurance',
+      ],
+      [
+        'name' => '医疗翻译服务',
+        'description' => '提供普通话、粤语和英语的医疗翻译服务，确保沟通无障碍。',
+        'icon' => 'translate',
+      ],
+    ];
+  }
+  
+  return $services;
+}
+
+/**
+ * 获取医院认证和合规信息。
+ */
+function about_plus_get_certifications() {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  $certifications = [];
+  
+  if ($language == 'zh-hant') {
+    // 香港版认证和合规信息
+    $certifications = [
+      [
+        'name' => 'JCI國際醫院認證',
+        'description' => '通過美國醫療機構認證聯合委員會(JCI)認證，符合國際醫療質量標準。',
+        'icon' => 'jci',
+        'year' => '2022',
+      ],
+      [
+        'name' => '香港醫務委員會註冊',
+        'description' => '所有醫生均在香港醫務委員會註冊，符合香港醫療專業標準。',
+        'icon' => 'hkmc',
+        'year' => '2020',
+      ],
+      [
+        'name' => 'ISO 27001信息安全認證',
+        'description' => '符合國際信息安全管理標準，確保患者數據安全。',
+        'icon' => 'iso27001',
+        'year' => '2023',
+      ],
+      [
+        'name' => '香港個人資料私隱條例合規',
+        'description' => '嚴格遵守香港《個人資料私隱條例》，保護患者隱私。',
+        'icon' => 'pdpo',
+        'year' => '2021',
+      ],
+    ];
+  } else {
+    // 内地版认证和合规信息
+    $certifications = [
+      [
+        'name' => 'JCI国际医院认证',
+        'description' => '通过美国医疗机构认证联合委员会(JCI)认证，符合国际医疗质量标准。',
+        'icon' => 'jci',
+        'year' => '2022',
+      ],
+      [
+        'name' => '国家卫健委认证',
+        'description' => '符合国家卫生健康委员会医疗机构标准，获得执业许可。',
+        'icon' => 'nhc',
+        'year' => '2020',
+      ],
+      [
+        'name' => 'ISO 27001信息安全认证',
+        'description' => '符合国际信息安全管理标准，确保患者数据安全。',
+        'icon' => 'iso27001',
+        'year' => '2023',
+      ],
+      [
+        'name' => '网络安全等级保护三级',
+        'description' => '通过国家网络安全等级保护三级认证，保障信息系统安全。',
+        'icon' => 'mlps',
+        'year' => '2021',
+      ],
+    ];
+  }
+  
+  return $certifications;
+}
+
+/**
+ * 获取医院使命和价值观。
+ */
+function about_plus_get_mission_values() {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  $values = [];
+  
+  if ($language == 'zh-hant') {
+    // 香港版使命和价值观
+    $values = [
+      [
+        'name' => '專業',
+        'description' => '堅持醫療專業標準，提供循證醫學服務。',
+        'icon' => 'professional',
+      ],
+      [
+        'name' => '關懷',
+        'description' => '以患者為中心，提供人性化的醫療服務。',
+        'icon' => 'care',
+      ],
+      [
+        'name' => '創新',
+        'description' => '引進先進醫療技術，不斷提升診療水平。',
+        'icon' => 'innovation',
+      ],
+      [
+        'name' => '誠信',
+        'description' => '恪守醫德，保持透明公正的醫療實踐。',
+        'icon' => 'integrity',
+      ],
+    ];
+  } else {
+    // 内地版使命和价值观
+    $values = [
+      [
+        'name' => '专业',
+        'description' => '坚持医疗专业标准，提供循证医学服务。',
+        'icon' => 'professional',
+      ],
+      [
+        'name' => '关怀',
+        'description' => '以患者为中心，提供人性化的医疗服务。',
+        'icon' => 'care',
+      ],
+      [
+        'name' => '创新',
+        'description' => '引进先进医疗技术，不断提升诊疗水平。',
+        'icon' => 'innovation',
+      ],
+      [
+        'name' => '诚信',
+        'description' => '恪守医德，保持透明公正的医疗实践。',
+        'icon' => 'integrity',
+      ],
+    ];
+  }
+  
+  return $values;
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function about_plus_preprocess_node(&$variables) {
+  // 为关于我们页面添加额外内容
+  $node = $variables['node'];
+  
+  if ($node->getTitle() == '关于我们' && $variables['view_mode'] == 'full') {
+    // 添加跨境医疗区块
+    $variables['about_plus_crossborder'] = [
+      '#theme' => 'about_plus_crossborder_block',
+      '#title' => t('跨境医疗服务'),
+      '#description' => t('我们提供全面的跨境医疗服务，满足不同地区患者的需求。'),
+      '#services' => about_plus_get_crossborder_services(),
+    ];
+    
+    // 添加合规认证区块
+    $variables['about_plus_compliance'] = [
+      '#theme' => 'about_plus_compliance_block',
+      '#title' => t('认证与合规'),
+      '#description' => t('我们严格遵守国际和本地医疗标准，获得多项权威认证。'),
+      '#certifications' => about_plus_get_certifications(),
+    ];
+    
+    // 添加医院使命区块
+    $variables['about_plus_mission'] = [
+      '#theme' => 'about_plus_mission_block',
+      '#title' => t('医院使命与价值观'),
+      '#description' => t('我们致力于提供高质量、人性化的医疗服务，不断追求医疗卓越。'),
+      '#values' => about_plus_get_mission_values(),
+    ];
+  }
+}

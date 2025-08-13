@@ -1,0 +1,446 @@
+<?php
+/**
+ * @file
+ * 患者中心自定义模块主文件。
+ */
+
+use Drupal\Core\Form\FormBase;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Block\BlockPluginInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Language\LanguageInterface;
+
+/**
+ * Implements hook_help().
+ */
+function patient_center_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.patient_center':
+      return t('为患者中心功能（医保计算器、药物查询、就诊指南等）提供扩展。');
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function patient_center_theme() {
+  return [
+    'patient_center_calculator_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+        'form' => NULL,
+      ],
+      'template' => 'patient-center-calculator-block',
+    ],
+    'patient_center_drug_search_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+        'form' => NULL,
+      ],
+      'template' => 'patient-center-drug-search-block',
+    ],
+    'patient_center_guide_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+        'guides' => NULL,
+      ],
+      'template' => 'patient-center-guide-block',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function patient_center_block_view_alter(array &$build, BlockPluginInterface $block) {
+  // 为患者中心区块添加地区类
+  if ($block->getPluginId() == 'patient_center_calculator_block') {
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    if ($language == 'zh-hant') {
+      $build['#attributes']['class'][] = 'hk-specific-block';
+    } else {
+      $build['#attributes']['class'][] = 'cn-specific-block';
+    }
+  }
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function patient_center_page_attachments(array &$attachments) {
+  // 添加患者中心相关的JavaScript和CSS
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  
+  if ($route_name == 'patient_center.calculator' || 
+      $route_name == 'patient_center.drug_search' || 
+      $route_name == 'patient_center.guide') {
+    $attachments['#attached']['library'][] = 'patient_center/patient_center';
+  }
+}
+
+/**
+ * Implements hook_menu().
+ */
+function patient_center_menu() {
+  $items = [];
+  
+  $items['patient_center/calculator'] = [
+    'title' => '医保计算器',
+    'description' => '计算医疗费用的医保报销金额',
+    'route_name' => 'patient_center.calculator',
+    'menu_name' => 'main',
+    'weight' => 10,
+  ];
+  
+  $items['patient_center/drug_search'] = [
+    'title' => '药物查询',
+    'description' => '查询药物信息和使用说明',
+    'route_name' => 'patient_center.drug_search',
+    'menu_name' => 'main',
+    'weight' => 11,
+  ];
+  
+  $items['patient_center/guide'] = [
+    'title' => '就诊指南',
+    'description' => '医院就诊流程和注意事项',
+    'route_name' => 'patient_center.guide',
+    'menu_name' => 'main',
+    'weight' => 12,
+  ];
+  
+  return $items;
+}
+
+/**
+ * 医保计算器表单类。
+ */
+class InsuranceCalculatorForm extends FormBase {
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId() {
+    return 'insurance_calculator_form';
+  }
+  
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state) {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    $form['#prefix'] = '<div id="insurance-calculator-form-wrapper" class="patient-center-form">';
+    $form['#suffix'] = '</div>';
+    
+    // 根据语言调整表单
+    if ($language == 'zh-hant') {
+      // 香港版表单
+      $form['insurance_type'] = [
+        '#type' => 'select',
+        '#title' => t('保險類型'),
+        '#options' => [
+          'private' => t('私人醫療保險'),
+          'employer' => t('僱主醫療保險'),
+          'travel' => t('旅遊保險'),
+        ],
+        '#required' => TRUE,
+      ];
+      
+      $form['amount'] = [
+        '#type' => 'number',
+        '#title' => t('醫療費用總額 (HK$)'),
+        '#required' => TRUE,
+        '#min' => 0,
+        '#step' => 0.01,
+      ];
+      
+      $form['deductible'] = [
+        '#type' => 'number',
+        '#title' => t('自付額 (HK$)'),
+        '#default_value' => 0,
+        '#min' => 0,
+        '#step' => 0.01,
+      ];
+      
+      $form['rate'] = [
+        '#type' => 'number',
+        '#title' => t('保險賠償比例(%)'),
+        '#default_value' => 80,
+        '#min' => 0,
+        '#max' => 100,
+        '#required' => TRUE,
+      ];
+    } else {
+      // 内地版表单
+      $form['insurance_type'] = [
+        '#type' => 'select',
+        '#title' => t('医保类型'),
+        '#options' => [
+          'social' => t('社会医疗保险'),
+          'commercial' => t('商业医疗保险'),
+          'both' => t('社保+商保'),
+        ],
+        '#required' => TRUE,
+        '#ajax' => [
+          'callback' => '::updateRateCallback',
+          'wrapper' => 'insurance-calculator-form-wrapper',
+          'event' => 'change',
+        ],
+      ];
+      
+      $form['amount'] = [
+        '#type' => 'number',
+        '#title' => t('医疗费用总额 (¥)'),
+        '#required' => TRUE,
+        '#min' => 0,
+        '#step' => 0.01,
+      ];
+      
+      $form['deductible'] = [
+        '#type' => 'number',
+        '#title' => t('起付线 (¥)'),
+        '#default_value' => 0,
+        '#min' => 0,
+        '#step' => 0.01,
+      ];
+      
+      // 根据保险类型设置默认报销比例
+      $insurance_type = $form_state->getValue('insurance_type');
+      $default_rate = 70; // 默认值
+      
+      if ($insurance_type == 'social') {
+        $default_rate = 70;
+      } elseif ($insurance_type == 'commercial') {
+        $default_rate = 85;
+      } elseif ($insurance_type == 'both') {
+        $default_rate = 90;
+      }
+      
+      $form['rate'] = [
+        '#type' => 'number',
+        '#title' => t('报销比例(%)'),
+        '#default_value' => $default_rate,
+        '#min' => 0,
+        '#max' => 100,
+        '#required' => TRUE,
+      ];
+    }
+    
+    $form['submit'] = [
+      '#type' => 'submit',
+      '#value' => $language == 'zh-hant' ? t('計算可賠償金額') : t('计算可报销金额'),
+      '#attributes' => [
+        'class' => ['btn', 'btn-primary'],
+      ],
+    ];
+    
+    if ($form_state->has('result')) {
+      $result = $form_state->get('result');
+      $currency = $language == 'zh-hant' ? 'HK$' : '¥';
+      
+      $form['result_container'] = [
+        '#type' => 'container',
+        '#attributes' => [
+          'class' => ['calculator-result'],
+        ],
+      ];
+      
+      $form['result_container']['result'] = [
+        '#markup' => '<div class="result-amount"><strong>' . 
+          ($language == 'zh-hant' ? 
+            t('可賠償金額：@currency @amount', ['@currency' => $currency, '@amount' => $result]) : 
+            t('可报销金额：@currency @amount', ['@currency' => $currency, '@amount' => $result])) . 
+          '</strong></div>',
+      ];
+      
+      $form['result_container']['note'] = [
+        '#markup' => '<div class="result-note">' . 
+          ($language == 'zh-hant' ? 
+            t('註：此計算結果僅供參考，實際賠償金額以保險公司審核為準。') : 
+            t('注：此计算结果仅供参考，实际报销金额以医保部门或保险公司审核为准。')) . 
+          '</div>',
+      ];
+    }
+    
+    return $form;
+  }
+  
+  /**
+   * AJAX回调函数，根据保险类型更新报销比例。
+   */
+  public function updateRateCallback(array &$form, FormStateInterface $form_state) {
+    return $form;
+  }
+  
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state) {
+    $amount = $form_state->getValue('amount');
+    $rate = $form_state->getValue('rate');
+    $deductible = $form_state->getValue('deductible');
+    
+    // 计算可报销金额
+    $reimbursable_amount = max(0, $amount - $deductible);
+    $result = round($reimbursable_amount * $rate / 100, 2);
+    
+    $form_state->set('result', $result);
+    $form_state->setRebuild();
+  }
+}
+
+/**
+ * 药物查询表单类。
+ */
+class DrugSearchForm extends FormBase {
+  /**
+   * {@inheritdoc}
+   */
+  public function getFormId() {
+    return 'drug_search_form';
+  }
+  
+  /**
+   * {@inheritdoc}
+   */
+  public function buildForm(array $form, FormStateInterface $form_state) {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    $form['#prefix'] = '<div id="drug-search-form-wrapper" class="patient-center-form">';
+    $form['#suffix'] = '</div>';
+    
+    $form['drug_name'] = [
+      '#type' => 'textfield',
+      '#title' => $language == 'zh-hant' ? t('藥物名稱') : t('药物名称'),
+      '#required' => TRUE,
+      '#autocomplete_route_name' => 'patient_center.drug_autocomplete',
+    ];
+    
+    $form['submit'] = [
+      '#type' => 'submit',
+      '#value' => $language == 'zh-hant' ? t('搜索') : t('搜索'),
+      '#attributes' => [
+        'class' => ['btn', 'btn-primary'],
+      ],
+    ];
+    
+    if ($form_state->has('result')) {
+      $drug = $form_state->get('result');
+      
+      $form['result_container'] = [
+        '#type' => 'container',
+        '#attributes' => [
+          'class' => ['drug-result'],
+        ],
+      ];
+      
+      $form['result_container']['name'] = [
+        '#markup' => '<h3>' . $drug['name'] . '</h3>',
+      ];
+      
+      $form['result_container']['details'] = [
+        '#type' => 'container',
+        '#attributes' => [
+          'class' => ['drug-details'],
+        ],
+      ];
+      
+      $form['result_container']['details']['generic_name'] = [
+        '#markup' => '<div><strong>' . ($language == 'zh-hant' ? t('通用名稱') : t('通用名称')) . '：</strong> ' . $drug['generic_name'] . '</div>',
+      ];
+      
+      $form['result_container']['details']['manufacturer'] = [
+        '#markup' => '<div><strong>' . ($language == 'zh-hant' ? t('生產廠家') : t('生产厂家')) . '：</strong> ' . $drug['manufacturer'] . '</div>',
+      ];
+      
+      $form['result_container']['details']['category'] = [
+        '#markup' => '<div><strong>' . ($language == 'zh-hant' ? t('藥物分類') : t('药物分类')) . '：</strong> ' . $drug['category'] . '</div>',
+      ];
+      
+      $form['result_container']['details']['insurance'] = [
+        '#markup' => '<div><strong>' . ($language == 'zh-hant' ? t('醫保類別') : t('医保类别')) . '：</strong> ' . $drug['insurance'] . '</div>',
+      ];
+      
+      $form['result_container']['details']['description'] = [
+        '#markup' => '<div><strong>' . ($language == 'zh-hant' ? t('藥物說明') : t('药物说明')) . '：</strong></div><div class="drug-description">' . $drug['description'] . '</div>',
+      ];
+    }
+    
+    return $form;
+  }
+  
+  /**
+   * {@inheritdoc}
+   */
+  public function submitForm(array &$form, FormStateInterface $form_state) {
+    $drug_name = $form_state->getValue('drug_name');
+    
+    // 模拟药物查询结果
+    $drug = [
+      'name' => $drug_name,
+      'generic_name' => '模拟通用名',
+      'manufacturer' => '模拟制药有限公司',
+      'category' => '处方药',
+      'insurance' => '医保乙类',
+      'description' => '这是一段模拟的药物说明，包含用法用量、适应症、禁忌症等信息。实际应用中应当连接到药物数据库获取真实信息。',
+    ];
+    
+    $form_state->set('result', $drug);
+    $form_state->setRebuild();
+  }
+}
+
+/**
+ * 就诊指南区块类。
+ */
+function patient_center_get_guides($language = 'zh-hans') {
+  $guides = [];
+  
+  if ($language == 'zh-hant') {
+    // 香港版就诊指南
+    $guides = [
+      [
+        'title' => '預約流程',
+        'content' => '1. 通過網站/電話預約<br>2. 選擇專科及醫生<br>3. 選擇就診時間<br>4. 確認預約信息<br>5. 收取預約確認短信',
+        'icon' => 'calendar',
+      ],
+      [
+        'title' => '就診須知',
+        'content' => '1. 請提前15分鐘到達醫院<br>2. 攜帶香港身份證/護照<br>3. 如有醫療保險，請攜帶相關證明<br>4. 初診患者請提前填寫病史表',
+        'icon' => 'info-circle',
+      ],
+      [
+        'title' => '付款方式',
+        'content' => '本診所接受以下付款方式：<br>- 現金(港幣)<br>- 信用卡(Visa/MasterCard/銀聯)<br>- 醫療保險直付(需提前確認)',
+        'icon' => 'credit-card',
+      ],
+    ];
+  } else {
+    // 内地版就诊指南
+    $guides = [
+      [
+        'title' => '预约流程',
+        'content' => '1. 通过网站/微信预约<br>2. 选择科室及医生<br>3. 选择就诊时间<br>4. 确认预约信息<br>5. 收取预约确认短信',
+        'icon' => 'calendar',
+      ],
+      [
+        'title' => '就诊须知',
+        'content' => '1. 请提前15分钟到达医院<br>2. 携带身份证/医保卡<br>3. 如有医疗保险，请携带相关证明<br>4. 初诊患者请提前填写病史表',
+        'icon' => 'info-circle',
+      ],
+      [
+        'title' => '医保报销',
+        'content' => '本医院支持以下医保类型：<br>- 社会医疗保险<br>- 城乡居民医保<br>- 商业医疗保险理赔',
+        'icon' => 'credit-card',
+      ],
+    ];
+  }
+  
+  return $guides;
+}

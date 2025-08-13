@@ -1,0 +1,53 @@
+{#
+/**
+ * @file
+ * 智能聊天机器人区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - description: 区块描述。
+ */
+#}
+<div class="contact-plus-chatbot-block">
+  <div class="chatbot-header">
+    <h3>{{ title|default('智能客服') }}</h3>
+    <div class="chatbot-controls">
+      <button class="chatbot-minimize" aria-label="最小化">-</button>
+      <button class="chatbot-close" aria-label="关闭">×</button>
+    </div>
+  </div>
+  
+  <div class="chatbot-description">
+    {{ description|default('您好！我是智能客服助手，请问有什么可以帮您？') }}
+  </div>
+  
+  <div class="chatbot-conversation">
+    <div class="chatbot-messages">
+      <div class="message bot-message">
+        <div class="message-avatar">
+          <img src="/{{ base_path ~ directory }}/images/bot-avatar.png" alt="机器人头像">
+        </div>
+        <div class="message-content">
+          <p>您好！我是医院智能助手，很高兴为您服务。请问您需要了解哪方面的信息？</p>
+          <span class="message-time">{{ 'now'|date('H:i') }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="chatbot-quick-replies">
+    <button class="quick-reply" data-query="预约挂号">预约挂号</button>
+    <button class="quick-reply" data-query="医生团队">医生团队</button>
+    <button class="quick-reply" data-query="就医指南">就医指南</button>
+    <button class="quick-reply" data-query="联系方式">联系方式</button>
+  </div>
+  
+  <div class="chatbot-input">
+    <form class="chatbot-form">
+      <input type="text" class="chatbot-message-input" placeholder="请输入您的问题..." aria-label="聊天输入框">
+      <button type="submit" class="chatbot-send-button" aria-label="发送">
+        <span class="send-icon">➤</span>
+      </button>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,218 @@
+<?php
+/**
+ * @file
+ * 语言切换器主文件。
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\Block\BlockPluginInterface;
+
+/**
+ * Implements hook_help().
+ */
+function language_switcher_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.language_switcher':
+      return t('提供增强的语言切换功能，支持基于IP自动切换和地区特定内容展示。');
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function language_switcher_theme() {
+  return [
+    'language_switcher_block' => [
+      'variables' => [
+        'languages' => NULL,
+        'active_language' => NULL,
+      ],
+      'template' => 'language-switcher-block',
+    ],
+    'language_region_notice' => [
+      'variables' => [
+        'region' => NULL,
+        'message' => NULL,
+      ],
+      'template' => 'language-region-notice',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function language_switcher_page_attachments(array &$attachments) {
+  // 添加语言切换器相关的JavaScript和CSS
+  $attachments['#attached']['library'][] = 'language_switcher/language_switcher';
+}
+
+/**
+ * Implements hook_library_info_build().
+ */
+function language_switcher_library_info_build() {
+  $libraries = [];
+  
+  // 语言切换器库
+  $libraries['language_switcher'] = [
+    'version' => '1.x',
+    'css' => [
+      'theme' => [
+        'css/language_switcher.css' => [],
+      ],
+    ],
+    'js' => [
+      'js/language_switcher.js' => [],
+    ],
+    'dependencies' => [
+      'core/jquery',
+      'core/drupal',
+      'core/once',
+    ],
+  ];
+  
+  return $libraries;
+}
+
+/**
+ * Implements hook_preprocess_html().
+ */
+function language_switcher_preprocess_html(&$variables) {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  // 添加语言特定的类
+  if ($language == 'zh-hant') {
+    $variables['attributes']['class'][] = 'hk-language';
+  } else {
+    $variables['attributes']['class'][] = 'cn-language';
+  }
+  
+  // 获取用户IP地址
+  $ip = \Drupal::request()->getClientIp();
+  
+  // 在实际项目中，这里应该使用IP地理位置服务来确定用户所在地区
+  // 这里简单模拟一下，假设某些IP范围属于香港
+  $is_hk_ip = language_switcher_is_hk_ip($ip);
+  
+  // 如果用户来自香港但正在浏览内地版，或者用户来自内地但正在浏览香港版，添加地区提示
+  if (($is_hk_ip && $language != 'zh-hant') || (!$is_hk_ip && $language == 'zh-hant')) {
+    $variables['page_top']['region_notice'] = [
+      '#theme' => 'language_region_notice',
+      '#region' => $is_hk_ip ? 'hk' : 'cn',
+      '#message' => $is_hk_ip 
+        ? t('我们检测到您可能位于香港地区，是否切换到香港版？') 
+        : t('我们检测到您可能位于内地地区，是否切换到内地版？'),
+    ];
+  }
+}
+
+/**
+ * 判断IP是否属于香港地区。
+ *
+ * @param string $ip
+ *   IP地址。
+ *
+ * @return bool
+ *   如果IP属于香港地区，返回TRUE；否则返回FALSE。
+ */
+function language_switcher_is_hk_ip($ip) {
+  // 在实际项目中，这里应该使用IP地理位置服务来确定用户所在地区
+  // 暂时禁用自动IP检测，避免错误的语言提示
+  return FALSE;
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function language_switcher_block_view_alter(array &$build, BlockPluginInterface $block) {
+  // 修改语言切换器区块
+  if ($block->getPluginId() == 'language_block:language_interface') {
+    $build['#attributes']['class'][] = 'enhanced-language-switcher';
+  }
+}
+
+/**
+ * Implements hook_language_switch_links_alter().
+ */
+function language_switcher_language_switch_links_alter(array &$links, $type, $path) {
+  // 修改语言切换链接
+  foreach ($links as $langcode => &$link) {
+    // 添加语言名称的本地化显示
+    if ($langcode == 'zh-hans') {
+      $link['title'] = t('简体中文');
+      $link['attributes']['class'][] = 'cn-language-link';
+    } elseif ($langcode == 'zh-hant') {
+      $link['title'] = t('繁體中文');
+      $link['attributes']['class'][] = 'hk-language-link';
+    } elseif ($langcode == 'en') {
+      $link['title'] = t('English');
+      $link['attributes']['class'][] = 'en-language-link';
+    }
+    
+    // 添加语言图标
+    $link['attributes']['data-language-icon'] = $langcode;
+  }
+}
+
+/**
+ * Implements hook_preprocess_field().
+ */
+function language_switcher_preprocess_field(&$variables) {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  // 为特定字段添加语言特定的类
+  if (isset($variables['element']['#field_name'])) {
+    $field_name = $variables['element']['#field_name'];
+    
+    // 医生职称字段特殊处理
+    if ($field_name == 'field_doctor_title') {
+      if ($language == 'zh-hant') {
+        $variables['attributes']['class'][] = 'hk-doctor-title';
+      } else {
+        $variables['attributes']['class'][] = 'cn-doctor-title';
+      }
+    }
+    
+    // 医疗服务价格字段特殊处理
+    if ($field_name == 'field_service_price') {
+      if ($language == 'zh-hant') {
+        $variables['attributes']['class'][] = 'hk-price';
+      } else {
+        $variables['attributes']['class'][] = 'cn-price';
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function language_switcher_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // 修改搜索表单，添加语言过滤
+  if ($form_id == 'search_block_form') {
+    $form['#submit'][] = 'language_switcher_search_submit';
+  }
+}
+
+/**
+ * 搜索表单提交处理函数。
+ */
+function language_switcher_search_submit($form, FormStateInterface $form_state) {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  // 将当前语言添加到搜索参数中
+  $keys = $form_state->getValue('keys');
+  $form_state->setRedirect('search.view_' . $form_state->getValue('entity_type'), [
+    'keys' => $keys,
+  ], [
+    'query' => [
+      'language' => $language,
+    ],
+  ]);
+}

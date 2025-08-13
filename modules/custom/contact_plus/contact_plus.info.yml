@@ -1,0 +1,5 @@
+name: 'Contact Plus'
+type: module
+description: '联络我们扩展，集成智能聊天机器人、AR导航等功能。'
+core_version_requirement: ^10
+package: Custom

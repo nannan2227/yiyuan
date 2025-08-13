@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * 健康资讯医学审核专家区块模板。
+ *
+ * 可用变量:
+ * - expert: 医学审核专家信息。
+ *   - name: 专家姓名。
+ *   - title: 专家职称。
+ *   - url: 专家页面链接。
+ */
+#}
+<div class="health-article-expert-block">
+  <h4>{{ 'Medical Review Expert'|t }}</h4>
+  <div class="expert-details">
+    <a href="{{ expert.url }}" class="expert-name">{{ expert.name }}</a>
+    <span class="expert-title">{{ expert.title }}</span>
+  </div>
+</div>

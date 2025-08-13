@@ -1,0 +1,14 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: specialty_service
+field_name: field_region
+field_type: list_string
+label: 地区
+settings:
+  allowed_values:
+    - 内地
+    - 香港
+    - 通用
+required: true
+translatable: true

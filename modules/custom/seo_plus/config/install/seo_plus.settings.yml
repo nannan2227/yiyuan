@@ -1,0 +1,13 @@
+site_name: ''
+site_logo: '/themes/custom/hospital_theme/logo.png'
+contact_phone: ''
+available_languages:
+  zh-hans: '简体中文'
+  zh-hant: '繁體中文'
+  en: 'English'
+enable_structured_data: true
+enable_social_share: true
+enable_pubmed_links: true
+enable_article_meta: true
+enable_lazy_loading: true
+enable_breadcrumb_enhance: true

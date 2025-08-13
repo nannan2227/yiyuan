@@ -1,0 +1,21 @@
+seo_plus:
+  version: 1.x
+  css:
+    theme:
+      css/seo_plus.css: {}
+  js:
+    js/seo_plus.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once
+    - seo_plus/qrcode
+
+qrcode:
+  remote: https://github.com/davidshimjs/qrcodejs
+  version: 0.0.1
+  license:
+    name: MIT
+    url: https://github.com/davidshimjs/qrcodejs/blob/master/LICENSE
+  js:
+    https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js: { type: external, minified: true }

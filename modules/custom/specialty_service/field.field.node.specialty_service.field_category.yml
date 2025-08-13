@@ -1,0 +1,15 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: specialty_service
+field_name: field_category
+field_type: entity_reference
+label: 科室分类
+settings:
+  target_type: taxonomy_term
+  handler: default
+  handler_settings:
+    target_bundles:
+      specialty_category: specialty_category
+required: true
+translatable: true

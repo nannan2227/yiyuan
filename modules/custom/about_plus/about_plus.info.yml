@@ -1,0 +1,5 @@
+name: 'About Plus'
+type: module
+description: '关于我们扩展，强化跨境医疗、合规加密等内容。'
+core_version_requirement: ^10
+package: Custom

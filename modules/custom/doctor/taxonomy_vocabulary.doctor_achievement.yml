@@ -1,0 +1,8 @@
+langcode: zh-hans
+status: true
+name: doctor_achievement
+vid: doctor_achievement
+description: '医生学术成就标签'
+hierarchy: 0
+translatable: true
+module: taxonomy

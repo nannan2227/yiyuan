@@ -1,0 +1,299 @@
+<?php
+/**
+ * @file
+ * 联络我们扩展主文件。
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Language\LanguageInterface;
+
+/**
+ * Implements hook_help().
+ */
+function contact_plus_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.contact_plus':
+      return t('为联络我们页面扩展智能聊天机器人、AR导航等功能。');
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function contact_plus_theme() {
+  return [
+    'contact_plus_chatbot_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+      ],
+      'template' => 'contact-plus-chatbot-block',
+    ],
+    'contact_plus_ar_navigation_block' => [
+      'variables' => [
+        'title' => NULL,
+        'description' => NULL,
+        'hospitals' => NULL,
+      ],
+      'template' => 'contact-plus-ar-navigation-block',
+    ],
+    'contact_plus_emergency_block' => [
+      'variables' => [
+        'title' => NULL,
+        'hotlines' => NULL,
+      ],
+      'template' => 'contact-plus-emergency-block',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_page_attachments().
+ */
+function contact_plus_page_attachments(array &$attachments) {
+  // 添加聊天机器人和AR导航相关的JavaScript和CSS
+  $route_name = \Drupal::routeMatch()->getRouteName();
+  
+  // 在联络我们页面加载相关资源
+  if ($route_name == 'entity.node.canonical') {
+    $node = \Drupal::routeMatch()->getParameter('node');
+    if ($node && $node->getTitle() == '联络我们') {
+      $attachments['#attached']['library'][] = 'contact_plus/chatbot';
+      $attachments['#attached']['library'][] = 'contact_plus/ar_navigation';
+    }
+  }
+  
+  // 在所有页面加载聊天机器人悬浮按钮
+  $attachments['#attached']['library'][] = 'contact_plus/chatbot_button';
+}
+
+/**
+ * Implements hook_library_info_build().
+ */
+function contact_plus_library_info_build() {
+  $libraries = [];
+  
+  // 聊天机器人库
+  $libraries['chatbot'] = [
+    'version' => '1.x',
+    'css' => [
+      'theme' => [
+        'css/chatbot.css' => [],
+      ],
+    ],
+    'js' => [
+      'js/chatbot.js' => [],
+    ],
+    'dependencies' => [
+      'core/jquery',
+      'core/drupal',
+      'core/once',
+    ],
+  ];
+  
+  // AR导航库
+  $libraries['ar_navigation'] = [
+    'version' => '1.x',
+    'css' => [
+      'theme' => [
+        'css/ar_navigation.css' => [],
+      ],
+    ],
+    'js' => [
+      'js/ar_navigation.js' => [],
+    ],
+    'dependencies' => [
+      'core/jquery',
+      'core/drupal',
+      'core/once',
+    ],
+  ];
+  
+  // 聊天机器人悬浮按钮库
+  $libraries['chatbot_button'] = [
+    'version' => '1.x',
+    'css' => [
+      'theme' => [
+        'css/chatbot_button.css' => [],
+      ],
+    ],
+    'js' => [
+      'js/chatbot_button.js' => [],
+    ],
+    'dependencies' => [
+      'core/jquery',
+      'core/drupal',
+      'core/once',
+    ],
+  ];
+  
+  return $libraries;
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function contact_plus_block_view_alter(array &$build, \Drupal\Core\Block\BlockPluginInterface $block) {
+  // 为联络我们区块添加特定类
+  if ($block->getPluginId() == 'contact_block') {
+    $build['#attributes']['class'][] = 'contact-plus-enhanced';
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function contact_plus_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // 修改联系表单
+  if ($form_id == 'contact_message_feedback_form') {
+    // 添加紧急联系选项
+    $form['emergency'] = [
+      '#type' => 'checkbox',
+      '#title' => t('这是紧急情况'),
+      '#description' => t('如果是紧急情况，请勾选此项，我们将优先处理您的消息。'),
+      '#weight' => -10,
+    ];
+    
+    // 添加表单验证
+    $form['#validate'][] = 'contact_plus_contact_form_validate';
+    
+    // 添加自定义提交处理
+    $form['#submit'][] = 'contact_plus_contact_form_submit';
+    
+    // 添加表单主题
+    $form['#attributes']['class'][] = 'contact-plus-form';
+  }
+}
+
+/**
+ * 联系表单验证函数.
+ */
+function contact_plus_contact_form_validate(&$form, FormStateInterface $form_state) {
+  // 如果是紧急情况，验证电话号码是否填写
+  if ($form_state->getValue('emergency') && empty($form_state->getValue('field_telephone'))) {
+    $form_state->setErrorByName('field_telephone', t('紧急情况下，请提供您的电话号码，以便我们尽快联系您。'));
+  }
+}
+
+/**
+ * 联系表单提交函数.
+ */
+function contact_plus_contact_form_submit(&$form, FormStateInterface $form_state) {
+  // 如果是紧急情况，发送短信通知
+  if ($form_state->getValue('emergency')) {
+    // 记录紧急联系到日志
+    \Drupal::logger('contact_plus')->notice('紧急联系表单已提交: @name', [
+      '@name' => $form_state->getValue('name'),
+    ]);
+    
+    // 这里可以集成短信API发送紧急通知
+    // send_emergency_sms($form_state->getValue('field_telephone'), $form_state->getValue('message'));
+    
+    \Drupal::messenger()->addStatus(t('您的紧急消息已收到，我们将尽快联系您。'));
+  }
+}
+
+/**
+ * 获取医院列表，用于AR导航。
+ */
+function contact_plus_get_hospitals() {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  $hospitals = [];
+  
+  if ($language == 'zh-hant') {
+    // 香港医院
+    $hospitals = [
+      [
+        'name' => '中環診所',
+        'address' => '香港中環皇后大道中100號15樓',
+        'phone' => '+852 2345 6789',
+        'coordinates' => [22.2816, 114.1589],
+        'ar_model' => 'central_clinic.glb',
+      ],
+      [
+        'name' => '尖沙咀醫療中心',
+        'address' => '九龍尖沙咀廣東道30號12樓',
+        'phone' => '+852 2345 6790',
+        'coordinates' => [22.2988, 114.1722],
+        'ar_model' => 'tst_center.glb',
+      ],
+    ];
+  } else {
+    // 内地医院
+    $hospitals = [
+      [
+        'name' => '北京总院',
+        'address' => '北京市朝阳区建国路88号',
+        'phone' => '010-12345678',
+        'coordinates' => [39.9042, 116.4074],
+        'ar_model' => 'beijing_hospital.glb',
+      ],
+      [
+        'name' => '上海分院',
+        'address' => '上海市浦东新区陆家嘴环路1000号',
+        'phone' => '021-87654321',
+        'coordinates' => [31.2304, 121.4737],
+        'ar_model' => 'shanghai_hospital.glb',
+      ],
+    ];
+  }
+  
+  return $hospitals;
+}
+
+/**
+ * 获取紧急热线列表。
+ */
+function contact_plus_get_emergency_hotlines() {
+  // 获取当前语言
+  $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+  
+  $hotlines = [];
+  
+  if ($language == 'zh-hant') {
+    // 香港紧急热线
+    $hotlines = [
+      [
+        'name' => '緊急醫療熱線',
+        'number' => '+852 2345 6789',
+        'hours' => '24小時',
+      ],
+      [
+        'name' => '預約專線',
+        'number' => '+852 2345 6790',
+        'hours' => '上午9時至下午6時',
+      ],
+      [
+        'name' => '醫療諮詢',
+        'number' => '+852 2345 6791',
+        'hours' => '上午9時至下午10時',
+      ],
+    ];
+  } else {
+    // 内地紧急热线
+    $hotlines = [
+      [
+        'name' => '紧急医疗热线',
+        'number' => '010-12345678',
+        'hours' => '24小时',
+      ],
+      [
+        'name' => '预约专线',
+        'number' => '010-12345679',
+        'hours' => '上午8时至下午6时',
+      ],
+      [
+        'name' => '医疗咨询',
+        'number' => '010-12345680',
+        'hours' => '上午8时至下午10时',
+      ],
+    ];
+  }
+  
+  return $hotlines;
+}

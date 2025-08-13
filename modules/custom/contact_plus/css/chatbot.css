@@ -1,0 +1,238 @@
+/**
+ * 智能聊天机器人样式。
+ */
+
+.contact-plus-chatbot-block {
+  max-width: 350px;
+  border-radius: 10px;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 450px;
+  transition: all 0.3s ease;
+}
+
+.chatbot-header {
+  background-color: #2c5282;
+  color: white;
+  padding: 12px 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.chatbot-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.chatbot-controls {
+  display: flex;
+}
+
+.chatbot-controls button {
+  background: none;
+  border: none;
+  color: white;
+  margin-left: 10px;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 5px;
+  transition: all 0.2s ease;
+}
+
+.chatbot-controls button:hover {
+  opacity: 0.8;
+}
+
+.chatbot-description {
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #e9ecef;
+  font-size: 14px;
+  color: #495057;
+}
+
+.chatbot-conversation {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+  background-color: #f5f7fa;
+}
+
+.chatbot-messages {
+  display: flex;
+  flex-direction: column;
+}
+
+.message {
+  display: flex;
+  margin-bottom: 15px;
+  max-width: 80%;
+}
+
+.bot-message {
+  align-self: flex-start;
+}
+
+.user-message {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  margin-right: 10px;
+}
+
+.user-message .message-avatar {
+  margin-right: 0;
+  margin-left: 10px;
+}
+
+.message-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.message-content {
+  background-color: white;
+  padding: 10px 15px;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  position: relative;
+}
+
+.bot-message .message-content {
+  border-top-left-radius: 4px;
+  background-color: white;
+}
+
+.user-message .message-content {
+  border-top-right-radius: 4px;
+  background-color: #4299e1;
+  color: white;
+}
+
+.message-content p {
+  margin: 0 0 5px;
+}
+
+.message-time {
+  font-size: 11px;
+  color: #adb5bd;
+  display: block;
+  text-align: right;
+}
+
+.user-message .message-time {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.chatbot-quick-replies {
+  padding: 10px 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid #e9ecef;
+  background-color: #f8f9fa;
+}
+
+.quick-reply {
+  background-color: #e9ecef;
+  border: none;
+  border-radius: 16px;
+  padding: 6px 12px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: #495057;
+}
+
+.quick-reply:hover {
+  background-color: #dee2e6;
+}
+
+.chatbot-input {
+  padding: 10px 15px;
+  border-top: 1px solid #e9ecef;
+  background-color: #fff;
+}
+
+.chatbot-form {
+  display: flex;
+  align-items: center;
+}
+
+.chatbot-message-input {
+  flex: 1;
+  border: 1px solid #ced4da;
+  border-radius: 20px;
+  padding: 8px 15px;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.chatbot-message-input:focus {
+  border-color: #4299e1;
+  box-shadow: 0 0 0 2px rgba(66, 153, 225, 0.2);
+}
+
+.chatbot-send-button {
+  background-color: #4299e1;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  margin-left: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.chatbot-send-button:hover {
+  background-color: #3182ce;
+}
+
+.send-icon {
+  font-size: 14px;
+  transform: rotate(90deg);
+}
+
+/* 响应式调整 */
+@media (max-width: 576px) {
+  .contact-plus-chatbot-block {
+    max-width: 100%;
+    height: 100%;
+    border-radius: 0;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1000;
+  }
+}
+
+/* 聊天机器人最小化状态 */
+.contact-plus-chatbot-block.minimized {
+  height: 60px;
+}
+
+.contact-plus-chatbot-block.minimized .chatbot-description,
+.contact-plus-chatbot-block.minimized .chatbot-conversation,
+.contact-plus-chatbot-block.minimized .chatbot-quick-replies,
+.contact-plus-chatbot-block.minimized .chatbot-input {
+  display: none;
+}

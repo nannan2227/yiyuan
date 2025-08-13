@@ -1,0 +1,5 @@
+name: 'Doctor'
+type: module
+description: '医生团队内容类型与相关功能扩展。'
+core_version_requirement: ^10
+package: Custom

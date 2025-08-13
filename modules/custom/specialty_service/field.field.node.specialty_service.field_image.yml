@@ -1,0 +1,12 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: specialty_service
+field_name: field_image
+field_type: image
+label: 配图
+settings:
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: '2 MB'
+required: false
+translatable: true

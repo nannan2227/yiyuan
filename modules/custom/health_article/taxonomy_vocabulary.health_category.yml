@@ -1,0 +1,8 @@
+langcode: zh-hans
+status: true
+name: health_category
+vid: health_category
+description: '健康资讯分类'
+hierarchy: 0
+translatable: true
+module: taxonomy

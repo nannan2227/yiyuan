@@ -1,0 +1,243 @@
+<?php
+/**
+ * @file
+ * 健康资讯自定义模块主文件。
+ */
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\Url;
+use Drupal\node\NodeInterface;
+
+/**
+ * Implements hook_help().
+ */
+function health_article_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.health_article':
+      return t('为健康资讯内容类型和相关功能提供扩展。');
+  }
+}
+
+/**
+ * Implements hook_entity_view_alter().
+ * 
+ * 为健康资讯添加医学审核专家和参考文献显示。
+ */
+function health_article_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display) {
+  // 仅处理健康资讯内容类型
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'health_article') {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    // 添加医学审核专家信息
+    if (!empty($entity->get('field_expert')->getValue())) {
+      $expert_id = $entity->get('field_expert')->first()->getValue()['target_id'];
+      $expert = \Drupal::entityTypeManager()->getStorage('node')->load($expert_id);
+      
+      if ($expert instanceof NodeInterface) {
+        $expert_name = $expert->getTitle();
+        $expert_title = $expert->get('field_title')->getString();
+        
+        $build['expert_info'] = [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['expert-info']],
+          '#weight' => 90,
+        ];
+        
+        $build['expert_info']['label'] = [
+          '#type' => 'html_tag',
+          '#tag' => 'h4',
+          '#value' => $language == 'zh-hant' ? t('醫學審核專家') : t('医学审核专家'),
+        ];
+        
+        $build['expert_info']['expert'] = [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['expert-details']],
+        ];
+        
+        $build['expert_info']['expert']['name'] = [
+          '#type' => 'link',
+          '#title' => $expert_name,
+          '#url' => $expert->toUrl(),
+          '#attributes' => ['class' => ['expert-name']],
+        ];
+        
+        $build['expert_info']['expert']['title'] = [
+          '#type' => 'html_tag',
+          '#tag' => 'span',
+          '#value' => $expert_title,
+          '#attributes' => ['class' => ['expert-title']],
+        ];
+      }
+    }
+    
+    // 添加参考文献信息
+    if (!empty($entity->get('field_reference')->getValue())) {
+      $references = $entity->get('field_reference')->getValue();
+      
+      $build['reference_info'] = [
+        '#type' => 'container',
+        '#attributes' => ['class' => ['reference-info']],
+        '#weight' => 95,
+      ];
+      
+      $build['reference_info']['label'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'h4',
+        '#value' => $language == 'zh-hant' ? t('參考文獻') : t('参考文献'),
+      ];
+      
+      $build['reference_info']['references'] = [
+        '#theme' => 'item_list',
+        '#items' => [],
+        '#attributes' => ['class' => ['reference-list']],
+      ];
+      
+      foreach ($references as $key => $reference) {
+        $build['reference_info']['references']['#items'][] = [
+          '#markup' => $reference['value'],
+        ];
+      }
+    }
+    
+    // 添加视频（如果有）
+    if (!empty($entity->get('field_video')->getValue())) {
+      $video_fid = $entity->get('field_video')->first()->getValue()['target_id'];
+      $file = \Drupal::entityTypeManager()->getStorage('file')->load($video_fid);
+      
+      if ($file) {
+        $build['video_container'] = [
+          '#type' => 'container',
+          '#attributes' => ['class' => ['video-container']],
+          '#weight' => 15,
+        ];
+        
+        $build['video_container']['video'] = [
+          '#theme' => 'file_video',
+          '#attributes' => [
+            'controls' => TRUE,
+            'preload' => 'metadata',
+            'width' => '100%',
+            'class' => ['health-article-video'],
+          ],
+          '#files' => [$file],
+        ];
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function health_article_preprocess_node(&$variables) {
+  $node = $variables['node'];
+  
+  // 仅处理健康资讯内容类型
+  if ($node->getType() == 'health_article') {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    // 添加分类类
+    if (!$node->get('field_category')->isEmpty()) {
+      $category = $node->get('field_category')->first()->getValue()['target_id'];
+      $variables['attributes']['class'][] = 'article-category-' . $category;
+    }
+    
+    // 添加医学审核专家信息
+    if (!$node->get('field_expert')->isEmpty()) {
+      $expert_id = $node->get('field_expert')->first()->getValue()['target_id'];
+      $expert = \Drupal::entityTypeManager()->getStorage('node')->load($expert_id);
+      
+      if ($expert instanceof NodeInterface) {
+        $variables['expert'] = [
+          'name' => $expert->getTitle(),
+          'title' => $expert->get('field_title')->getString(),
+          'url' => $expert->toUrl()->toString(),
+        ];
+      }
+    }
+    
+    // 添加参考文献信息
+    if (!$node->get('field_reference')->isEmpty()) {
+      $references = [];
+      foreach ($node->get('field_reference')->getValue() as $reference) {
+        $references[] = $reference['value'];
+      }
+      $variables['references'] = $references;
+    }
+    
+    // 添加视频信息
+    if (!$node->get('field_video')->isEmpty()) {
+      $variables['has_video'] = TRUE;
+    }
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function health_article_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // 修改健康资讯节点编辑表单
+  if ($form_id == 'node_health_article_edit_form' || $form_id == 'node_health_article_form') {
+    // 添加表单验证
+    $form['#validate'][] = 'health_article_form_validate';
+    
+    // 调整字段分组
+    $form['expert_reference_group'] = [
+      '#type' => 'details',
+      '#title' => t('医学审核与参考文献'),
+      '#group' => 'advanced',
+      '#open' => TRUE,
+      '#weight' => 30,
+    ];
+    
+    // 移动字段到分组中
+    if (isset($form['field_expert'])) {
+      $form['field_expert']['#group'] = 'expert_reference_group';
+    }
+    
+    if (isset($form['field_reference'])) {
+      $form['field_reference']['#group'] = 'expert_reference_group';
+    }
+  }
+}
+
+/**
+ * 健康资讯表单验证函数。
+ */
+function health_article_form_validate(&$form, FormStateInterface $form_state) {
+  // 验证是否选择了医学审核专家
+  if ($form_state->getValue('field_expert') === NULL || empty($form_state->getValue('field_expert')[0]['target_id'])) {
+    $form_state->setErrorByName('field_expert', t('请选择医学审核专家，这对于确保内容的专业性和可信度至关重要。'));
+  }
+  
+  // 验证是否添加了参考文献
+  if ($form_state->getValue('field_reference') === NULL || empty($form_state->getValue('field_reference')[0]['value'])) {
+    $form_state->setErrorByName('field_reference', t('请添加至少一条参考文献，以支持文章内容的可靠性。'));
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function health_article_theme() {
+  return [
+    'health_article_expert_block' => [
+      'variables' => [
+        'expert' => NULL,
+      ],
+      'template' => 'health-article-expert-block',
+    ],
+    'health_article_reference_block' => [
+      'variables' => [
+        'references' => NULL,
+      ],
+      'template' => 'health-article-reference-block',
+    ],
+  ];
+}

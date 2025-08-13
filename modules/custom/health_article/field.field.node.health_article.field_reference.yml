@@ -1,0 +1,11 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: health_article
+field_name: field_reference
+field_type: text_long
+label: 参考文献
+settings:
+  max_length: 1024
+required: false
+translatable: true

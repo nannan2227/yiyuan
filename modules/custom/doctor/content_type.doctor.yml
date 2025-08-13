@@ -1,0 +1,14 @@
+langcode: zh-hans
+status: true
+dependencies:
+  module:
+    - node
+    - taxonomy
+    - user
+id: doctor
+label: '医生'
+description: '医生团队成员，支持职称、专科、证书、成就等字段。'
+new_revision: false
+translatable: true
+preview_mode: 1
+display_submitted: true

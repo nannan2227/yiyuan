@@ -1,0 +1,8 @@
+langcode: zh-hans
+status: true
+name: specialty_category
+vid: specialty_category
+description: '专科服务科室分类'
+hierarchy: 0
+translatable: true
+module: taxonomy

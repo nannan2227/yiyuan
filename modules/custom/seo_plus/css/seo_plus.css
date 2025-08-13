@@ -1,0 +1,190 @@
+/**
+ * SEO优化模块样式
+ */
+
+/* PubMed链接块样式 */
+.seo-plus-pubmed-block {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 4px;
+  padding: 15px;
+  margin: 20px 0;
+}
+
+.seo-plus-pubmed-block h3 {
+  color: #0056b3;
+  margin-top: 0;
+  font-size: 1.2em;
+}
+
+.pubmed-link {
+  display: flex;
+  align-items: center;
+  background-color: #ffffff;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 10px;
+  margin: 10px 0;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.pubmed-link:hover {
+  background-color: #f1f8ff;
+  border-color: #0056b3;
+}
+
+.pubmed-logo {
+  height: 30px;
+  margin-right: 10px;
+}
+
+.pubmed-logo-text {
+  font-weight: bold;
+  font-size: 18px;
+  color: #336699;
+  background-color: #f0f0f0;
+  padding: 5px 10px;
+  border-radius: 4px;
+  margin-right: 10px;
+}
+
+.pubmed-description {
+  font-size: 0.9em;
+  color: #6c757d;
+  margin-top: 10px;
+}
+
+/* 健康资讯元数据块样式 */
+.seo-plus-article-meta {
+  margin: 30px 0;
+  padding-top: 20px;
+  border-top: 1px solid #dee2e6;
+}
+
+.article-reviewer {
+  background-color: #f8f9fa;
+  border-left: 4px solid #28a745;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.article-reviewer h3 {
+  color: #28a745;
+  margin-top: 0;
+  font-size: 1.2em;
+}
+
+.reviewer-info {
+  margin: 10px 0;
+}
+
+.reviewer-name {
+  font-weight: bold;
+}
+
+.reviewer-title, .reviewer-specialty {
+  color: #495057;
+  font-size: 0.9em;
+}
+
+.reviewer-note {
+  font-size: 0.9em;
+  color: #6c757d;
+  margin-top: 10px;
+}
+
+.article-references {
+  margin: 20px 0;
+}
+
+.article-references h3 {
+  color: #0056b3;
+  font-size: 1.2em;
+}
+
+.references-list {
+  padding-left: 20px;
+  font-size: 0.9em;
+  color: #495057;
+}
+
+.references-list li {
+  margin-bottom: 5px;
+}
+
+.article-disclaimer {
+  background-color: #fff8e1;
+  border: 1px solid #ffe082;
+  border-radius: 4px;
+  padding: 10px 15px;
+  font-size: 0.9em;
+  color: #856404;
+}
+
+/* 社交分享链接样式 */
+.social-share-links {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.social-share-links li {
+  list-style: none;
+  margin-right: 10px;
+  margin-bottom: 10px;
+}
+
+.social-share {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+  text-align: center;
+  line-height: 36px;
+  color: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.facebook-share {
+  background-color: #3b5998;
+}
+
+.twitter-share {
+  background-color: #1da1f2;
+}
+
+.linkedin-share {
+  background-color: #0077b5;
+}
+
+.weibo-share {
+  background-color: #e6162d;
+}
+
+.wechat-share {
+  background-color: #07c160;
+}
+
+.social-share:hover {
+  opacity: 0.8;
+  transform: scale(1.1);
+}
+
+/* 结构化数据标记 */
+.structured-data-badge {
+  display: inline-block;
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 4px;
+  padding: 5px 10px;
+  font-size: 0.8em;
+  color: #6c757d;
+  margin-top: 20px;
+}
+
+.structured-data-badge:before {
+  content: "📊";
+  margin-right: 5px;
+}

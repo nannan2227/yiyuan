@@ -1,0 +1,19 @@
+{#
+/**
+ * @file
+ * 医生PubMed链接块模板。
+ *
+ * 可用变量:
+ * - doctor_name: 医生姓名。
+ * - pubmed_url: PubMed搜索链接。
+ */
+#}
+<div class="seo-plus-pubmed-block">
+  <h3>{{ '学术研究'|t }}</h3>
+  <p>{{ '查看'|t }} {{ doctor_name }} {{ '的相关学术研究'|t }}</p>
+  <a href="{{ pubmed_url }}" target="_blank" class="pubmed-link">
+    <span class="pubmed-logo-text">PubMed</span>
+    <span>{{ 'PubMed学术文献'|t }}</span>
+  </a>
+  <p class="pubmed-description">{{ 'PubMed是美国国立医学图书馆的生物医学文献数据库，收录了全球顶尖医学期刊的研究文章。'|t }}</p>
+</div>

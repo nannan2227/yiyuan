@@ -1,0 +1,21 @@
+{#
+/**
+ * @file
+ * 健康资讯参考文献区块模板。
+ *
+ * 可用变量:
+ * - references: 参考文献列表。
+ */
+#}
+<div class="health-article-reference-block">
+  <h4>{{ 'References'|t }}</h4>
+  {% if references %}
+    <ol class="reference-list">
+      {% for reference in references %}
+        <li class="reference-item">{{ reference }}</li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p class="no-references">{{ 'No references available.'|t }}</p>
+  {% endif %}
+</div>

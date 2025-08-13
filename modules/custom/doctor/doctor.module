@@ -1,0 +1,167 @@
+<?php
+/**
+ * @file
+ * 医生团队自定义模块主文件。
+ */
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\Url;
+
+/**
+ * Implements hook_help().
+ */
+function doctor_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.doctor':
+      return t('为医生团队内容类型和相关功能提供扩展。');
+  }
+}
+
+/**
+ * Implements hook_entity_view_alter().
+ * 
+ * 根据当前语言和地区自动转换医生职称显示。
+ */
+function doctor_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display) {
+  // 仅处理医生内容类型
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'doctor') {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    // 如果有职称字段
+    if (isset($build['field_title'])) {
+      $title_value = $entity->get('field_title')->getString();
+      $region_value = $entity->get('field_region')->getString();
+      
+      // 根据语言和地区转换职称
+      if ($language == 'zh-hant' || $region_value == 'hk') {
+        // 香港职称映射
+        $title_mapping = [
+          '主任医师' => '顾问医生',
+          '副主任医师' => '副顾问医生',
+          '主治医师' => '专科医生',
+          '住院医师' => '驻院医生',
+        ];
+        
+        // 如果有对应的香港职称，则替换显示
+        if (isset($title_mapping[$title_value])) {
+          $build['field_title'][0]['#context']['value'] = $title_mapping[$title_value];
+        }
+      }
+    }
+    
+    // 添加学术论文库链接
+    if (isset($build['field_publications']) && !empty($entity->get('field_publications')->getValue())) {
+      $build['publications_library'] = [
+        '#type' => 'link',
+        '#title' => t('查看完整学术论文库'),
+        '#url' => Url::fromRoute('entity.node.canonical', ['node' => $entity->id()], ['fragment' => 'publications']),
+        '#attributes' => [
+          'class' => ['publications-library-link', 'btn', 'btn-primary'],
+        ],
+        '#weight' => $build['field_publications']['#weight'] + 0.1,
+      ];
+    }
+    
+    // 添加在线问诊入口
+    if (!empty($entity->get('field_online_consult')->getValue())) {
+      $online_consult_url = $entity->get('field_online_consult')->first()->getValue()['uri'];
+      
+      $build['online_consult_button'] = [
+        '#type' => 'link',
+        '#title' => $language == 'zh-hant' ? t('在線問診') : t('在线问诊'),
+        '#url' => Url::fromUri($online_consult_url),
+        '#attributes' => [
+          'class' => ['online-consult-button', 'btn', 'btn-success'],
+          'target' => '_blank',
+        ],
+        '#weight' => 100,
+      ];
+    }
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function doctor_preprocess_node(&$variables) {
+  $node = $variables['node'];
+  
+  // 仅处理医生内容类型
+  if ($node->getType() == 'doctor') {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    // 添加区域类
+    $region = $node->get('field_region')->getString();
+    $variables['attributes']['class'][] = 'doctor-region-' . $region;
+    
+    // 添加专科类
+    if (!$node->get('field_specialty')->isEmpty()) {
+      $specialty = $node->get('field_specialty')->first()->getValue()['target_id'];
+      $variables['attributes']['class'][] = 'doctor-specialty-' . $specialty;
+    }
+    
+    // 添加学术成就标签
+    if (!$node->get('field_achievement')->isEmpty()) {
+      $achievements = [];
+      foreach ($node->get('field_achievement')->getValue() as $achievement) {
+        $term = \Drupal::entityTypeManager()->getStorage('taxonomy_term')->load($achievement['target_id']);
+        if ($term) {
+          $achievements[] = $term->getName();
+        }
+      }
+      $variables['achievements'] = $achievements;
+    }
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function doctor_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // 修改医生节点编辑表单
+  if ($form_id == 'node_doctor_edit_form' || $form_id == 'node_doctor_form') {
+    // 根据地区自动设置职称选项
+    $form['field_region']['widget']['#ajax'] = [
+      'callback' => 'doctor_region_ajax_callback',
+      'wrapper' => 'title-wrapper',
+      'event' => 'change',
+    ];
+    
+    $form['field_title']['#prefix'] = '<div id="title-wrapper">';
+    $form['field_title']['#suffix'] = '</div>';
+  }
+}
+
+/**
+ * AJAX回调函数，根据地区更新职称选项。
+ */
+function doctor_region_ajax_callback(array &$form, FormStateInterface $form_state) {
+  $region = $form_state->getValue('field_region')[0]['value'];
+  
+  // 根据地区调整职称选项
+  if ($region == 'hk') {
+    // 香港职称选项
+    $form['field_title']['widget']['#options'] = [
+      '顾问医生' => t('顾问医生'),
+      '副顾问医生' => t('副顾问医生'),
+      '专科医生' => t('专科医生'),
+      '驻院医生' => t('驻院医生'),
+    ];
+  } else {
+    // 内地职称选项
+    $form['field_title']['widget']['#options'] = [
+      '主任医师' => t('主任医师'),
+      '副主任医师' => t('副主任医师'),
+      '主治医师' => t('主治医师'),
+      '住院医师' => t('住院医师'),
+    ];
+  }
+  
+  return $form['field_title'];
+}

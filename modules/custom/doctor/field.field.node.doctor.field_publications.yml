@@ -1,0 +1,12 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: doctor
+field_name: field_publications
+field_type: link
+label: 学术论文
+settings:
+  link_type: external
+  title: 1
+required: false
+translatable: true

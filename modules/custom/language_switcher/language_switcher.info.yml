@@ -1,0 +1,8 @@
+name: 语言切换器
+type: module
+description: '提供增强的语言切换功能，支持基于IP自动切换和地区特定内容展示。'
+package: Custom
+core_version_requirement: ^9 || ^10
+dependencies:
+  - drupal:language
+  - drupal:locale

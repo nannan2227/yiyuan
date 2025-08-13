@@ -1,0 +1,15 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: doctor
+field_name: field_title
+field_type: entity_reference
+label: 职称
+settings:
+  target_type: taxonomy_term
+  handler: default
+  handler_settings:
+    target_bundles:
+      doctor_title: doctor_title
+required: true
+translatable: true

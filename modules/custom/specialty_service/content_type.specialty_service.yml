@@ -1,0 +1,14 @@
+langcode: zh-hans
+status: true
+dependencies:
+  module:
+    - node
+    - taxonomy
+    - user
+id: specialty_service
+label: '专科服务'
+description: '各类专科服务内容，支持地区、科室、套餐等字段。'
+new_revision: false
+translatable: true
+preview_mode: 1
+display_submitted: true

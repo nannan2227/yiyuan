@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * 跨境医疗区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - description: 区块描述。
+ * - services: 跨境医疗服务列表，每个服务包含name、description和icon。
+ */
+#}
+<div class="about-plus-crossborder-block">
+  <h3>{{ title|default('跨境医疗服务') }}</h3>
+  
+  <div class="crossborder-description">
+    {{ description|default('我们提供全面的跨境医疗服务，满足不同地区患者的需求。') }}
+  </div>
+  
+  <div class="crossborder-services">
+    {% if services %}
+      {% for service in services %}
+        <div class="service-item">
+          <div class="service-icon">
+            <span class="icon-{{ service.icon }}"></span>
+          </div>
+          <div class="service-content">
+            <h4>{{ service.name }}</h4>
+            <p>{{ service.description }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-services">
+        <p>暂无跨境医疗服务信息。</p>
+      </div>
+    {% endif %}
+  </div>
+  
+  <div class="crossborder-note">
+    <div class="note-icon">ℹ️</div>
+    <div class="note-content">
+      <p>跨境医疗服务需提前预约，请联系我们的客服人员获取详细信息。</p>
+      <p>所有跨境医疗服务均符合两地法律法规要求。</p>
+    </div>
+  </div>
+  
+  <div class="crossborder-cta">
+    <a href="/contact" class="cta-button">咨询跨境医疗服务</a>
+  </div>
+</div>

@@ -1,0 +1,15 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: doctor
+field_name: field_achievement
+field_type: entity_reference
+label: 学术成就标签
+settings:
+  target_type: taxonomy_term
+  handler: default
+  handler_settings:
+    target_bundles:
+      doctor_achievement: doctor_achievement
+required: false
+translatable: true

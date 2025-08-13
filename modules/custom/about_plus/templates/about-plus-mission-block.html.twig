@@ -1,0 +1,68 @@
+{#
+/**
+ * @file
+ * 医院使命与价值观区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - description: 区块描述。
+ * - values: 价值观列表，每个价值观包含name、description和icon。
+ */
+#}
+<div class="about-plus-mission-block">
+  <h3>{{ title|default('医院使命与价值观') }}</h3>
+  
+  <div class="mission-description">
+    {{ description|default('我们致力于提供高质量、人性化的医疗服务，不断追求医疗卓越。') }}
+  </div>
+  
+  <div class="mission-statement">
+    <blockquote>
+      <p>以患者为中心，以质量为核心，以创新为动力，成为跨境医疗服务的卓越典范。</p>
+    </blockquote>
+  </div>
+  
+  <div class="mission-values">
+    {% if values %}
+      {% for value in values %}
+        <div class="value-item">
+          <div class="value-icon">
+            <span class="icon-{{ value.icon }}"></span>
+          </div>
+          <div class="value-content">
+            <h4>{{ value.name }}</h4>
+            <p>{{ value.description }}</p>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-values">
+        <p>暂无价值观信息。</p>
+      </div>
+    {% endif %}
+  </div>
+  
+  <div class="mission-international">
+    <div class="international-header">
+      <div class="international-icon">🌍</div>
+      <h4>国际认证与合作</h4>
+    </div>
+    <div class="international-content">
+      <p>我们与多家国际知名医疗机构建立了长期合作关系，引进先进医疗技术和管理经验。</p>
+      <div class="international-partners">
+        <div class="partner">
+          <img src="/themes/custom/hospital_theme/images/partner1.png" alt="合作伙伴1">
+        </div>
+        <div class="partner">
+          <img src="/themes/custom/hospital_theme/images/partner2.png" alt="合作伙伴2">
+        </div>
+        <div class="partner">
+          <img src="/themes/custom/hospital_theme/images/partner3.png" alt="合作伙伴3">
+        </div>
+        <div class="partner">
+          <img src="/themes/custom/hospital_theme/images/partner4.png" alt="合作伙伴4">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

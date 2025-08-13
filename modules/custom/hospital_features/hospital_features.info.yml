@@ -1,0 +1,10 @@
+name: 医院功能
+type: module
+description: '为医院官网提供特定功能，如医保计算器、AR导航等'
+package: Custom
+core_version_requirement: ^10
+dependencies:
+  - drupal:block
+  - drupal:node
+  - drupal:path
+  - drupal:views

@@ -1,0 +1,20 @@
+seo_plus.settings:
+  title: 'SEO优化设置'
+  description: '配置SEO优化模块的设置。'
+  parent: system.admin_config_search
+  route_name: seo_plus.settings
+  weight: 10
+
+seo_plus.structured_data:
+  title: '结构化数据设置'
+  description: '配置结构化数据设置。'
+  parent: seo_plus.settings
+  route_name: seo_plus.structured_data
+  weight: 20
+
+seo_plus.performance:
+  title: '性能优化设置'
+  description: '配置性能优化设置。'
+  parent: seo_plus.settings
+  route_name: seo_plus.performance
+  weight: 30

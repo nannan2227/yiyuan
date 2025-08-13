@@ -1,0 +1,190 @@
+{#
+/**
+ * @file
+ * 健康资讯文章节点的模板
+ *
+ * 可用变量:
+ * - node: 完整的节点对象
+ * - label: 节点标题
+ * - content: 节点内容的所有字段
+ * - content.field_name[0]['#markup']: 特定字段的标记
+ * - content.links: 节点链接，如"编辑"、"删除"等
+ * - attributes: HTML属性
+ * - title_attributes: 标题的HTML属性
+ * - content_attributes: 内容的HTML属性
+ * - author_attributes: 作者元素的HTML属性
+ * - view_mode: 视图模式
+ * - teaser: 是否在teaser视图模式中
+ * - page: 是否在完整页面视图模式中
+ * - logged_in: 用户是否已登录
+ * - is_admin: 用户是否是管理员
+ * - language: 当前语言对象
+ */
+#}
+{%
+  set classes = [
+    'node',
+    'node--type-' ~ node.bundle|clean_class,
+    node.isPromoted() ? 'node--promoted',
+    node.isSticky() ? 'node--sticky',
+    not node.isPublished() ? 'node--unpublished',
+    view_mode ? 'node--view-mode-' ~ view_mode|clean_class,
+    'article',
+    language.id == 'zh-hant' ? 'region-hk' : 'region-cn',
+  ]
+%}
+
+<article{{ attributes.addClass(classes) }}>
+  <div class="article-container">
+    {% if teaser %}
+      {# 文章摘要视图 #}
+      <div class="article-teaser">
+        {% if content.field_image|render %}
+          <div class="article-teaser-image">
+            {{ content.field_image }}
+          </div>
+        {% endif %}
+        
+        <div class="article-teaser-content">
+          <h2{{ title_attributes.addClass('article-teaser-title') }}>
+            <a href="{{ url }}" rel="bookmark">{{ label }}</a>
+          </h2>
+          
+          <div class="article-meta">
+            <span class="article-date">{{ node.getCreatedTime|date('Y-m-d') }}</span>
+            
+            {% if content.field_category|render %}
+              <span class="article-category">
+                {{ content.field_category }}
+              </span>
+            {% endif %}
+          </div>
+          
+          {% if content.body|render %}
+            <div class="article-summary">
+              {{ content.body|render|striptags|truncate(200, true, '...') }}
+            </div>
+          {% endif %}
+          
+          <a href="{{ url }}" class="read-more">
+            {{ language.id == 'zh-hant' ? '閱讀更多' : '阅读更多' }} &raquo;
+          </a>
+        </div>
+      </div>
+      
+    {% else %}
+      {# 文章完整视图 #}
+      <div class="article-header">
+        <h1{{ title_attributes.addClass('article-title') }}>{{ label }}</h1>
+        
+        <div class="article-meta">
+          <span class="article-date">{{ node.getCreatedTime|date('Y-m-d') }}</span>
+          
+          {% if content.field_category|render %}
+            <span class="article-category">
+              {{ content.field_category }}
+            </span>
+          {% endif %}
+          
+          {% if content.field_tags|render %}
+            <span class="article-tags">
+              {{ content.field_tags }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+      
+      {% if content.field_image|render %}
+        <div class="article-featured-image">
+          {{ content.field_image }}
+          
+          {% if content.field_image_caption|render %}
+            <div class="image-caption">
+              {{ content.field_image_caption }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+      
+      <div{{ content_attributes.addClass('article-content') }}>
+        {{ content.body }}
+      </div>
+      
+      {# 医学审核专家信息 #}
+      {% if content.field_medical_reviewer|render %}
+        <div class="article-reviewer">
+          <p>
+            <strong>{{ language.id == 'zh-hant' ? '醫學審核：' : '医学审核：' }}</strong>
+            {{ content.field_medical_reviewer }}
+          </p>
+        </div>
+      {% endif %}
+      
+      {# 参考文献 #}
+      {% if content.field_references|render %}
+        <div class="article-references">
+          <h4 class="article-references-title">{{ language.id == 'zh-hant' ? '參考文獻' : '参考文献' }}</h4>
+          <ol class="article-references-list">
+            {{ content.field_references }}
+          </ol>
+        </div>
+      {% endif %}
+      
+      {# 相关文章 #}
+      {% if content.field_related_articles|render %}
+        <div class="related-articles">
+          <h3>{{ language.id == 'zh-hant' ? '相關文章' : '相关文章' }}</h3>
+          <div class="related-articles-list">
+            {{ content.field_related_articles }}
+          </div>
+        </div>
+      {% endif %}
+      
+      {# 社交分享 #}
+      <div class="social-sharing">
+        <h4>{{ language.id == 'zh-hant' ? '分享此文章' : '分享此文章' }}</h4>
+        <ul class="social-links">
+          <li><a href="https://www.facebook.com/sharer/sharer.php?u={{ url('<current>') }}" target="_blank" rel="noopener" class="facebook-share">Facebook</a></li>
+          <li><a href="https://twitter.com/intent/tweet?url={{ url('<current>') }}&text={{ label }}" target="_blank" rel="noopener" class="twitter-share">Twitter</a></li>
+          <li><a href="https://www.linkedin.com/shareArticle?mini=true&url={{ url('<current>') }}&title={{ label }}" target="_blank" rel="noopener" class="linkedin-share">LinkedIn</a></li>
+          {% if language.id == 'zh-hans' %}
+            <li><a href="https://service.weibo.com/share/share.php?url={{ url('<current>') }}&title={{ label }}" target="_blank" rel="noopener" class="weibo-share">微博</a></li>
+            <li><a href="javascript:void(0);" class="wechat-share" data-url="{{ url('<current>') }}">微信</a></li>
+          {% endif %}
+          <li><a href="mailto:?subject={{ label }}&body={{ url('<current>') }}" class="email-share">Email</a></li>
+        </ul>
+      </div>
+      
+      {# 结构化数据标记 #}
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MedicalWebPage",
+        "headline": "{{ label }}",
+        "image": "{{ file_url(node.field_image.entity.uri.value) }}",
+        "datePublished": "{{ node.getCreatedTime|date('c') }}",
+        "dateModified": "{{ node.getChangedTime|date('c') }}",
+        "author": {
+          "@type": "Organization",
+          "name": "{{ site_name }}"
+        },
+        {% if content.field_medical_reviewer|render %}
+        "reviewedBy": {
+          "@type": "Person",
+          "name": "{{ content.field_medical_reviewer[0]['#markup']|render|trim }}"
+        },
+        {% endif %}
+        "publisher": {
+          "@type": "Organization",
+          "name": "{{ site_name }}",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "{{ base_path ~ directory }}/images/logo-{{ language.id }}.svg"
+          }
+        },
+        "description": "{{ content.body|render|striptags|truncate(200, true, '') }}"
+      }
+      </script>
+    {% endif %}
+  </div>
+</article>

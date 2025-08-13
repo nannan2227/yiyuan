@@ -1,0 +1,329 @@
+/**
+ * 医院官网响应式样式
+ * 针对不同设备进行优化，提供更好的用户体验
+ */
+
+/* 基础移动设备 (小于 576px) */
+@media (max-width: 575.98px) {
+  /* 导航菜单调整为汉堡菜单 */
+  .region-primary-menu {
+    position: fixed;
+    top: 0;
+    left: -100%;
+    width: 80%;
+    height: 100vh;
+    background-color: white;
+    z-index: 1000;
+    transition: left 0.3s ease;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+    padding: 20px;
+  }
+  
+  .region-primary-menu.active {
+    left: 0;
+  }
+  
+  .region-primary-menu ul.menu {
+    flex-direction: column;
+  }
+  
+  .region-primary-menu ul.menu li {
+    margin-right: 0;
+    margin-bottom: 15px;
+  }
+  
+  /* 汉堡菜单按钮 */
+  .menu-toggle {
+    display: block;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1001;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  
+  /* 预约按钮调整 */
+  .region-appointment {
+    bottom: 20px;
+    right: 20px;
+  }
+  
+  .appointment-button {
+    padding: 12px 20px;
+    font-size: 14px;
+  }
+  
+  /* 卡片布局调整 */
+  .card {
+    margin-bottom: 20px;
+  }
+  
+  /* 医生卡片调整 */
+  .doctor-image {
+    height: 200px;
+  }
+  
+  /* 页脚菜单调整 */
+  .footer-menu-column {
+    flex: 100%;
+  }
+  
+  /* 医保计算器调整 */
+  .medical-calculator {
+    padding: 20px;
+  }
+  
+  /* 文章标题调整 */
+  .article-title {
+    font-size: 1.5rem;
+  }
+  
+  /* 语音搜索导航 */
+  .voice-search {
+    display: block;
+    position: fixed;
+    bottom: 80px;
+    right: 20px;
+    z-index: 98;
+  }
+}
+
+/* 小型设备 (576px 及以上) */
+@media (min-width: 576px) and (max-width: 767.98px) {
+  /* 导航菜单调整 */
+  .region-primary-menu ul.menu {
+    flex-wrap: wrap;
+  }
+  
+  .region-primary-menu ul.menu li {
+    margin-bottom: 10px;
+  }
+  
+  /* 卡片网格调整 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: 20px;
+  }
+  
+  /* 页脚菜单调整 */
+  .footer-menu-column {
+    flex: 48%;
+  }
+}
+
+/* 中型设备 (768px 及以上) - 平板 */
+@media (min-width: 768px) and (max-width: 991.98px) {
+  /* 双栏布局 */
+  .two-column-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-gap: 30px;
+  }
+  
+  /* 字体放大 */
+  body {
+    font-size: 1.1rem;
+  }
+  
+  /* 卡片网格调整 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-gap: 30px;
+  }
+  
+  /* 医生卡片调整 */
+  .doctor-card {
+    display: flex;
+    flex-direction: row;
+  }
+  
+  .doctor-image-container {
+    width: 40%;
+  }
+  
+  .doctor-info {
+    width: 60%;
+  }
+  
+  /* 页脚菜单调整 */
+  .footer-menu-column {
+    flex: 30%;
+  }
+}
+
+/* 大型设备 (992px 及以上) - 桌面 */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  /* 卡片网格调整 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-gap: 30px;
+  }
+  
+  /* 医生卡片调整 */
+  .doctor-card {
+    flex-direction: column;
+  }
+  
+  /* 页脚菜单调整 */
+  .footer-menu-column {
+    flex: 22%;
+  }
+}
+
+/* 超大型设备 (1200px 及以上) */
+@media (min-width: 1200px) {
+  /* 容器宽度限制 */
+  .container {
+    max-width: 1140px;
+    margin: 0 auto;
+  }
+  
+  /* 卡片网格调整 */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-gap: 30px;
+  }
+  
+  /* 医生卡片调整 */
+  .doctor-card {
+    flex-direction: column;
+  }
+  
+  /* 页脚菜单调整 */
+  .footer-menu-column {
+    flex: 20%;
+  }
+}
+
+/* 超宽屏设备 (1920px 及以上) */
+@media (min-width: 1920px) {
+  /* 容器宽度调整 */
+  .container {
+    max-width: 1440px;
+  }
+  
+  /* 3D院区导览背景 */
+  .hospital-tour-background {
+    display: block;
+    position: relative;
+  }
+  
+  .hospital-tour-background video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+  }
+  
+  /* 医生工作场景微纪录片背景 */
+  .doctor-hero-section {
+    position: relative;
+    height: 70vh;
+    overflow: hidden;
+  }
+  
+  .doctor-hero-section video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+  }
+  
+  .doctor-hero-content {
+    position: relative;
+    z-index: 1;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    padding: 100px 0;
+  }
+}
+
+/* 打印样式 */
+@media print {
+  /* 隐藏不必要的元素 */
+  .region-header,
+  .region-primary-menu,
+  .region-secondary-menu,
+  .region-appointment,
+  .region-footer-top,
+  .region-footer-bottom {
+    display: none;
+  }
+  
+  /* 调整内容宽度 */
+  .region-content {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  
+  /* 确保文本可读性 */
+  body {
+    font-size: 12pt;
+    line-height: 1.5;
+    color: #000;
+    background: #fff;
+  }
+  
+  /* 确保链接可见 */
+  a {
+    color: #000;
+    text-decoration: underline;
+  }
+  
+  /* 显示链接URL */
+  a:after {
+    content: " (" attr(href) ")";
+    font-size: 90%;
+  }
+  
+  /* 分页控制 */
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    page-break-inside: avoid;
+  }
+  
+  img {
+    page-break-inside: avoid;
+    max-width: 100% !important;
+  }
+  
+  /* 表格分页控制 */
+  table {
+    page-break-inside: avoid;
+  }
+  
+  /* 添加医院标识到每页 */
+  @page {
+    margin: 2cm;
+  }
+  
+  @page :first {
+    margin-top: 3cm;
+  }
+  
+  @page :left {
+    margin-left: 3cm;
+  }
+  
+  @page :right {
+    margin-right: 3cm;
+  }
+}

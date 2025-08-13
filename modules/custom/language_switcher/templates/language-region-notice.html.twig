@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * 语言地区提示模板。
+ *
+ * 可用变量:
+ * - region: 检测到的地区，'hk'表示香港，'cn'表示内地。
+ * - message: 提示消息。
+ */
+#}
+<div class="language-region-notice {{ region == 'hk' ? 'hk-region' : 'cn-region' }}">
+  <div class="region-notice-content">
+    <div class="region-notice-icon">
+      {% if region == 'hk' %}
+        🇭🇰
+      {% else %}
+        🇨🇳
+      {% endif %}
+    </div>
+    <div class="region-notice-message">
+      {{ message }}
+    </div>
+    <div class="region-notice-actions">
+      <button class="region-switch-button">
+        {% if region == 'hk' %}
+          切换到香港版
+        {% elseif region == 'cn' %}
+          切换到内地版
+        {% else %}
+          切换语言
+        {% endif %}
+      </button>
+      <button class="region-notice-close">✕</button>
+    </div>
+  </div>
+</div>

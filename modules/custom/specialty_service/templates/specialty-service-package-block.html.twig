@@ -1,0 +1,50 @@
+{#
+/**
+ * @file
+ * 专科服务套餐区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - packages: 套餐列表。
+ * - region: 地区（hk或cn）。
+ */
+#}
+<div class="specialty-service-package-block {{ region }}-specific">
+  <h3>{{ title }}</h3>
+  {% if packages %}
+    <div class="package-list">
+      {% for package in packages %}
+        <div class="package-item">
+          <h4>{{ package.name }}</h4>
+          {% if package.price %}
+            <div class="package-price">
+              {% if region == 'hk' %}
+                HK$ {{ package.price }}
+              {% else %}
+                ¥ {{ package.price }}
+              {% endif %}
+            </div>
+          {% endif %}
+          {% if package.description %}
+            <div class="package-description">{{ package.description }}</div>
+          {% endif %}
+          <a href="{{ package.link }}" class="package-link btn btn-primary">
+            {% if region == 'hk' %}
+              預約此套餐
+            {% else %}
+              预约此套餐
+            {% endif %}
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="no-packages">
+      {% if region == 'hk' %}
+        暫無套餐信息
+      {% else %}
+        暂无套餐信息
+      {% endif %}
+    </p>
+  {% endif %}
+</div>

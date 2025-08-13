@@ -1,0 +1,170 @@
+{#
+/**
+ * @file
+ * 医院官网主题的页面模板
+ *
+ * 变量:
+ * - logged_in: 用户是否已登录
+ * - root_path: 当前页面的根路径
+ * - node_type: 如果当前页面是节点，则为节点类型
+ * - head_title: 页面标题元素的数组
+ * - head_title.title: 页面标题
+ * - head_title.name: 网站名称
+ * - front_page: 首页路径
+ * - language: 当前语言对象
+ * - language.id: 当前语言ID (例如 'zh-hans', 'zh-hant', 'en')
+ * - language.dir: 当前语言的文本方向 ('ltr' 或 'rtl')
+ * - language.langcode: 当前语言代码
+ * - language.name: 当前语言名称
+ * - page.header: 页头区域的内容
+ * - page.primary_menu: 主导航区域的内容
+ * - page.secondary_menu: 次导航区域的内容
+ * - page.highlighted: 高亮区域的内容
+ * - page.breadcrumb: 面包屑导航区域的内容
+ * - page.content: 主内容区域
+ * - page.sidebar: 侧边栏区域的内容
+ * - page.footer_top: 页脚顶部区域的内容
+ * - page.footer_bottom: 页脚底部区域的内容
+ * - page.language_switcher: 语言切换器区域的内容
+ * - page.appointment: 预约按钮区域的内容
+ */
+#}
+<div class="layout-container">
+  {# 检测用户地域并设置相应的类 #}
+  {% set region_class = language.id == 'zh-hant' ? 'region-hk' : 'region-cn' %}
+  
+  {# 页头 #}
+  <header class="region-header {{ region_class }}">
+    <div class="container">
+      <div class="header-inner">
+        <div class="site-branding">
+          <a href="{{ front_page }}" title="{{ 'Home'|t }}" rel="home">
+            {# 修复logo路径，使用默认logo或文字 #}
+            {% if site_logo %}
+              <img src="{{ site_logo }}" alt="{{ site_name }}" class="site-logo">
+            {% else %}
+              <span class="site-name">{{ site_name }}</span>
+            {% endif %}
+          </a>
+        </div>
+        
+        {# 语言切换器 #}
+        {% if page.language_switcher %}
+          <div class="region region-language-switcher">
+            {{ page.language_switcher }}
+          </div>
+        {% endif %}
+        
+        {# 主导航 #}
+        {% if page.primary_menu %}
+          <div class="region region-primary-menu">
+            {{ page.primary_menu }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  {# 次导航 #}
+  {% if page.secondary_menu %}
+    <div class="region region-secondary-menu {{ region_class }}">
+      <div class="container">
+        {{ page.secondary_menu }}
+      </div>
+    </div>
+  {% endif %}
+
+  {# 高亮区域 #}
+  {% if page.highlighted %}
+    <div class="region region-highlighted {{ region_class }}">
+      <div class="container">
+        {{ page.highlighted }}
+      </div>
+    </div>
+  {% endif %}
+
+  {# 面包屑导航 #}
+  {% if page.breadcrumb %}
+    <div class="region region-breadcrumb {{ region_class }}">
+      <div class="container">
+        {{ page.breadcrumb }}
+      </div>
+    </div>
+  {% endif %}
+
+  {# 主内容区域 #}
+  <main class="region-content {{ region_class }}">
+    <div class="container">
+      <div class="layout-content">
+        <a id="main-content" tabindex="-1"></a>
+        {{ page.content }}
+      </div>
+
+      {# 侧边栏 #}
+      {% if page.sidebar %}
+        <aside class="layout-sidebar">
+          {{ page.sidebar }}
+        </aside>
+      {% endif %}
+    </div>
+  </main>
+
+  {# 页脚顶部 #}
+  {% if page.footer_top %}
+    <footer class="region-footer-top {{ region_class }}">
+      <div class="container">
+        <div class="footer-menu">
+          {{ page.footer_top }}
+        </div>
+      </div>
+    </footer>
+  {% endif %}
+
+  {# 页脚底部 #}
+  {% if page.footer_bottom %}
+    <div class="region-footer-bottom {{ region_class }}">
+      <div class="container">
+        {{ page.footer_bottom }}
+        
+        {# 版权信息 #}
+        <div class="copyright">
+          {% if language.id == 'zh-hant' %}
+            <p>&copy; {{ 'now'|date('Y') }} {{ site_name }}。版權所有。</p>
+            <div class="compliance-badges">
+              <span class="compliance-badge pdpo" data-badge-type="pdpo">PDPO</span>
+              <span class="compliance-badge gdpr" data-badge-type="gdpr">GDPR</span>
+            </div>
+          {% else %}
+            <p>&copy; {{ 'now'|date('Y') }} {{ site_name }}。版权所有。</p>
+            <div class="compliance-badges">
+              <span class="compliance-badge gb" data-badge-type="gb">GB/T 35273</span>
+              <span class="compliance-badge security-level-2" data-badge-type="security-level-2">等保2.0</span>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  {% endif %}
+
+  {# 预约按钮 #}
+  {% if page.appointment %}
+    <div class="region-appointment">
+      {{ page.appointment }}
+    </div>
+  {% else %}
+    <div class="region-appointment">
+      <button class="appointment-button">
+        {% if language.id == 'zh-hant' %}
+          預約診症
+        {% else %}
+          预约就诊
+        {% endif %}
+      </button>
+    </div>
+  {% endif %}
+
+  {# 返回顶部按钮 #}
+  <a href="#" class="back-to-top" aria-label="返回顶部">
+    <span class="arrow-up"></span>
+  </a>
+</div>

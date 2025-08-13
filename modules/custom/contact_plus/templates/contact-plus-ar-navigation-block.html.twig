@@ -1,0 +1,85 @@
+{#
+/**
+ * @file
+ * AR院区导航区块模板。
+ *
+ * 可用变量:
+ * - title: 区块标题。
+ * - description: 区块描述。
+ * - hospitals: 医院列表，每个医院包含name、address、phone、coordinates和ar_model。
+ */
+#}
+<div class="contact-plus-ar-navigation-block">
+  <h3>{{ title|default('AR院区导航') }}</h3>
+  
+  <div class="ar-navigation-description">
+    {{ description|default('使用AR技术，扫描下方二维码，即可获得实时院区导航。') }}
+  </div>
+  
+  <div class="ar-navigation-instructions">
+    <div class="instruction-step">
+      <div class="step-number">1</div>
+      <div class="step-content">
+        <h4>扫描二维码</h4>
+        <p>使用手机相机扫描下方二维码</p>
+      </div>
+    </div>
+    
+    <div class="instruction-step">
+      <div class="step-number">2</div>
+      <div class="step-content">
+        <h4>打开AR导航</h4>
+        <p>点击链接，允许使用相机权限</p>
+      </div>
+    </div>
+    
+    <div class="instruction-step">
+      <div class="step-number">3</div>
+      <div class="step-content">
+        <h4>开始导航</h4>
+        <p>将手机对准医院标识，即可开始AR导航</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="ar-navigation-hospitals">
+    {% if hospitals %}
+      {% for hospital in hospitals %}
+        <div class="hospital-item">
+          <div class="hospital-info">
+            <h4>{{ hospital.name }}</h4>
+            <p class="hospital-address">
+              <span class="icon">📍</span> {{ hospital.address }}
+            </p>
+            <p class="hospital-phone">
+              <span class="icon">📞</span> {{ hospital.phone }}
+            </p>
+          </div>
+          
+          <div class="hospital-ar">
+            <div class="ar-qrcode" data-hospital-id="{{ loop.index }}">
+              <!-- 二维码将通过JavaScript动态生成 -->
+            </div>
+            <button class="ar-start-button" data-hospital-id="{{ loop.index }}" data-ar-model="{{ hospital.ar_model }}" data-coordinates="{{ hospital.coordinates|join(',') }}">
+              开始AR导航
+            </button>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="no-hospitals">
+        <p>暂无医院信息可用于AR导航。</p>
+      </div>
+    {% endif %}
+  </div>
+  
+  <div class="ar-navigation-viewer" style="display: none;">
+    <div class="ar-viewer-header">
+      <h4 class="ar-viewer-title">AR导航</h4>
+      <button class="ar-viewer-close" aria-label="关闭">×</button>
+    </div>
+    <div class="ar-viewer-container">
+      <!-- AR视图将在这里加载 -->
+    </div>
+  </div>
+</div>

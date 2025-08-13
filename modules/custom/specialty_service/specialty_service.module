@@ -1,0 +1,171 @@
+<?php
+/**
+ * @file
+ * 专科服务自定义模块主文件。
+ */
+
+use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Entity\Display\EntityViewDisplayInterface;
+use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Language\LanguageInterface;
+use Drupal\Core\Url;
+use Drupal\Core\Block\BlockPluginInterface;
+
+/**
+ * Implements hook_help().
+ */
+function specialty_service_help($route_name, RouteMatchInterface $route_match) {
+  switch ($route_name) {
+    case 'help.page.specialty_service':
+      return t('为专科服务内容类型和相关功能提供扩展。');
+  }
+}
+
+/**
+ * Implements hook_entity_view_alter().
+ * 
+ * 根据当前语言和地区自动调整专科服务内容显示。
+ */
+function specialty_service_entity_view_alter(array &$build, EntityInterface $entity, EntityViewDisplayInterface $display) {
+  // 仅处理专科服务内容类型
+  if ($entity->getEntityTypeId() == 'node' && $entity->bundle() == 'specialty_service') {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    // 获取地区值
+    $region_value = $entity->get('field_region')->getString();
+    
+    // 根据语言和地区调整显示
+    if (($language == 'zh-hant' || $region_value == 'hk') && isset($build['field_package'])) {
+      // 香港版 - 显示"私家体检"
+      $build['package_title'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'h3',
+        '#value' => t('私家體檢套餐'),
+        '#weight' => $build['field_package']['#weight'] - 0.1,
+      ];
+    } elseif (isset($build['field_package'])) {
+      // 内地版 - 显示"医保套餐"
+      $build['package_title'] = [
+        '#type' => 'html_tag',
+        '#tag' => 'h3',
+        '#value' => t('医保套餐'),
+        '#weight' => $build['field_package']['#weight'] - 0.1,
+      ];
+    }
+    
+    // 添加预约按钮
+    $build['appointment_button'] = [
+      '#type' => 'link',
+      '#title' => $language == 'zh-hant' ? t('預約診症') : t('预约就诊'),
+      '#url' => Url::fromRoute('entity.node.canonical', ['node' => $entity->id()], ['fragment' => 'appointment']),
+      '#attributes' => [
+        'class' => ['appointment-button', 'btn', 'btn-primary'],
+      ],
+      '#weight' => 100,
+    ];
+  }
+}
+
+/**
+ * Implements hook_preprocess_node().
+ */
+function specialty_service_preprocess_node(&$variables) {
+  $node = $variables['node'];
+  
+  // 仅处理专科服务内容类型
+  if ($node->getType() == 'specialty_service') {
+    // 获取当前语言
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    // 添加区域类
+    $region = $node->get('field_region')->getString();
+    $variables['attributes']['class'][] = 'specialty-region-' . $region;
+    
+    // 添加分类类
+    if (!$node->get('field_category')->isEmpty()) {
+      $category = $node->get('field_category')->first()->getValue()['target_id'];
+      $variables['attributes']['class'][] = 'specialty-category-' . $category;
+    }
+    
+    // 根据地区添加特定类
+    if ($region == 'hk' || $language == 'zh-hant') {
+      $variables['attributes']['class'][] = 'hk-specific';
+      $variables['is_hk'] = TRUE;
+      $variables['package_title'] = t('私家體檢套餐');
+    } else {
+      $variables['attributes']['class'][] = 'cn-specific';
+      $variables['is_hk'] = FALSE;
+      $variables['package_title'] = t('医保套餐');
+    }
+  }
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function specialty_service_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  // 修改专科服务节点编辑表单
+  if ($form_id == 'node_specialty_service_edit_form' || $form_id == 'node_specialty_service_form') {
+    // 根据地区自动调整套餐字段标签
+    $form['field_region']['widget']['#ajax'] = [
+      'callback' => 'specialty_service_region_ajax_callback',
+      'wrapper' => 'package-wrapper',
+      'event' => 'change',
+    ];
+    
+    $form['field_package']['#prefix'] = '<div id="package-wrapper">';
+    $form['field_package']['#suffix'] = '</div>';
+  }
+}
+
+/**
+ * AJAX回调函数，根据地区更新套餐字段标签。
+ */
+function specialty_service_region_ajax_callback(array &$form, FormStateInterface $form_state) {
+  $region = $form_state->getValue('field_region')[0]['value'];
+  
+  // 根据地区调整套餐字段标签
+  if ($region == 'hk') {
+    $form['field_package']['widget']['#title'] = t('私家體檢套餐');
+    $form['field_package']['widget']['#description'] = t('添加香港地区的私家体检套餐选项');
+  } else {
+    $form['field_package']['widget']['#title'] = t('医保套餐');
+    $form['field_package']['widget']['#description'] = t('添加内地医保可报销的套餐选项');
+  }
+  
+  return $form['field_package'];
+}
+
+/**
+ * Implements hook_theme().
+ */
+function specialty_service_theme() {
+  return [
+    'specialty_service_package_block' => [
+      'variables' => [
+        'title' => NULL,
+        'packages' => NULL,
+        'region' => NULL,
+      ],
+      'template' => 'specialty-service-package-block',
+    ],
+  ];
+}
+
+/**
+ * Implements hook_block_view_alter().
+ */
+function specialty_service_block_view_alter(array &$build, BlockPluginInterface $block) {
+  // 为专科服务区块添加地区类
+  if ($block->getPluginId() == 'views_block:specialty_services-block') {
+    $language = \Drupal::languageManager()->getCurrentLanguage()->getId();
+    
+    if ($language == 'zh-hant') {
+      $build['#attributes']['class'][] = 'hk-specific-block';
+    } else {
+      $build['#attributes']['class'][] = 'cn-specific-block';
+    }
+  }
+}

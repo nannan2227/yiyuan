@@ -1,0 +1,11 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: specialty_service
+field_name: field_package
+field_type: string
+label: 套餐/体检
+settings:
+  max_length: 255
+required: false
+translatable: true

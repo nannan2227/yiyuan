@@ -1,0 +1,11 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: health_article
+field_name: field_title
+field_type: string
+label: 标题
+settings:
+  max_length: 128
+required: true
+translatable: true

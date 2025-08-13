@@ -1,0 +1,15 @@
+langcode: zh-hans
+status: true
+entity_type: node
+bundle: health_article
+field_name: field_category
+field_type: entity_reference
+label: 分类
+settings:
+  target_type: taxonomy_term
+  handler: default
+  handler_settings:
+    target_bundles:
+      health_category: health_category
+required: true
+translatable: true

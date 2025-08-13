@@ -1,0 +1,47 @@
+{#
+/**
+ * @file
+ * 健康资讯元数据块模板。
+ *
+ * 可用变量:
+ * - reviewer: 医学审核专家信息。
+ *   - name: 审核专家姓名。
+ *   - title: 审核专家职称。
+ *   - specialty: 审核专家专业。
+ * - references: 参考文献列表。
+ */
+#}
+<div class="seo-plus-article-meta">
+  {% if reviewer %}
+    <div class="article-reviewer">
+      <h3>{{ '医学审核'|t }}</h3>
+      <div class="reviewer-info">
+        <div class="reviewer-name">{{ reviewer.name }}</div>
+        {% if reviewer.title %}
+          <div class="reviewer-title">{{ reviewer.title }}</div>
+        {% endif %}
+        {% if reviewer.specialty %}
+          <div class="reviewer-specialty">{{ reviewer.specialty }}</div>
+        {% endif %}
+      </div>
+      <div class="reviewer-note">
+        {{ '本文内容已经过专业医学人员审核，确保信息准确可靠。'|t }}
+      </div>
+    </div>
+  {% endif %}
+  
+  {% if references %}
+    <div class="article-references">
+      <h3>{{ '参考文献'|t }}</h3>
+      <ol class="references-list">
+        {% for reference in references %}
+          <li>{{ reference }}</li>
+        {% endfor %}
+      </ol>
+    </div>
+  {% endif %}
+  
+  <div class="article-disclaimer">
+    <p>{{ '免责声明：本文内容仅供参考，不能作为诊断或治疗建议。如有健康问题，请咨询专业医疗人员。'|t }}</p>
+  </div>
+</div>
